@@ -20,7 +20,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public class Cache {
     private static final String SUFFIX = ".txt";
@@ -183,7 +182,7 @@ public class Cache {
         for (Path path : barcodesDirectory) {
             BufferedReader barcodeFile = Files.newBufferedReader(path);
             String line = barcodeFile.readLine();
-            String fileName = path.getFileName().toString();
+            String fileName = path.getFileName().toString().replaceAll(SUFFIX, "");
             if (line != null) {
                 barcodes.put(fileName, Integer.parseInt(line));
             }
@@ -193,14 +192,16 @@ public class Cache {
 
     private void loadIds() {
         if (!Files.exists(IDS_FILE)) {
-            //TODO: log
+            //TODO: logs
+            logger.log("ids.txt not found");
             return;
         }
 
         try {
             readIds();
         } catch (IOException | NumberFormatException e) {
-            //TODO: log
+            //TODO: logs
+            logger.log(e);
             throw new CorruptedCacheException("Failed to load cache ids", e);
         }
     }

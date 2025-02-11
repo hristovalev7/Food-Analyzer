@@ -142,6 +142,7 @@ public class ServerNIO {
         try {
             readFromChannel(socketChannel, channelBuffer);
             requesterExecutor.execute(new ClientInputHandler(selector, key, requester));
+            //TODO: edin catch s logger.log(e) i closeChannel(key)
         } catch (ClientDisconnectedException e) {
             logger.log(e.getMessage());
             closeChannel(key);
