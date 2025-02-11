@@ -42,7 +42,7 @@ public class ServerNIO {
         logger = new Logger();
         inputExecutor = Executors.newSingleThreadExecutor();
         requesterExecutor = Executors.newCachedThreadPool();
-        requester = new Requester(getApiKey(), HttpClient.newHttpClient(), new Cache(logger));
+        requester = new Requester(getApiKey(), HttpClient.newHttpClient(), new Cache(logger), logger);
     }
 
     private String getApiKey() {
