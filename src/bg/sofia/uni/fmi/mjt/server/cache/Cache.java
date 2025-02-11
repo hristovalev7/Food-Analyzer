@@ -5,11 +5,13 @@ import bg.sofia.uni.fmi.mjt.exception.CorruptedCacheException;
 import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.google.gson.reflect.TypeToken;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.lang.reflect.Type;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,18 +31,26 @@ public class Cache {
     private static final Path FOODS_DIRECTORY = Path.of(CACHE_DIRECTORY.toString(), "foods");
     private static final Path IDS_FILE = Path.of(CACHE_DIRECTORY.toString(), "ids" + SUFFIX);
 
+    // Черна магия от Troubleshooting Guide-а в GitHub repo-то на gson
+    private static final Type LIST_TYPE = new TypeToken<List<Food>>() {
+    }.getType();
+
     private Map<String, Integer> barcodes;
     private Set<Integer> ids;
 
     private final Gson gson;
     private final Logger logger;
 
+    public synchronized Integer getID(String barcode) {
+        return barcodes.get(barcode);
+    }
+
     public synchronized List<Food> getByQuery(String query) {
         Path queryFile = Paths.get(QUERIES_DIRECTORY.toString(), query + SUFFIX);
 
         List<Food> foods;
         try (BufferedReader queryReader = Files.newBufferedReader(queryFile)) {
-            foods = gson.fromJson(queryReader, List.class);
+            foods = gson.fromJson(queryReader, LIST_TYPE);
         } catch (IOException | JsonParseException e) {
             //TODO: log
             return null;
@@ -51,9 +61,6 @@ public class Cache {
 
     public synchronized Food getByBarcode(String barcode) {
         Integer id = barcodes.get(barcode);
-        if (id == null) {
-            return null;
-        }
         return getById(id);
     }
 
@@ -76,11 +83,17 @@ public class Cache {
     }
 
     public synchronized void cache(String query, List<Food> foods) {
+        if (query == null || foods == null) {
+            return;
+        }
         cacheInMemory(foods);
         cacheInFileSystem(query, foods);
     }
 
     public synchronized void cache(Food food) {
+        if (food == null) {
+            return;
+        }
         cacheFood(food);
     }
 

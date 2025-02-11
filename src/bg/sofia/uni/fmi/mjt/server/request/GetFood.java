@@ -18,7 +18,6 @@ public class GetFood implements Request {
     @Override
     public String request() {
         Gson gson = new Gson();
-//        List<Food> foods = requester.findByKeywords(arguments);
         List<Food> foods = requester.findByKeywords(query);
         return gson.toJson(foods);
     }

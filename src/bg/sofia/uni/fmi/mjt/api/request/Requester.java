@@ -42,6 +42,14 @@ public class Requester {
             .create();
     }
 
+    public Food findByBarcode(String barcode) {
+        Integer id = cache.getID(barcode);
+        if (id == null) {
+            return null;
+        }
+        return findById(id);
+    }
+
     public Food findById(int id) {
         Food food = cache.getById(id);
 

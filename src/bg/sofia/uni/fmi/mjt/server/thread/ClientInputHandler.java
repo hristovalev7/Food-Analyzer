@@ -10,6 +10,7 @@ import java.nio.channels.Selector;
 import java.nio.charset.StandardCharsets;
 
 public class ClientInputHandler implements Runnable {
+    private static final String ILLEGAL_CHARACTERS = "[^a-zA-Z0-9\\s-]";
     private final Selector selector;
     private final SelectionKey selectionKey;
     private final Requester requester;
@@ -39,7 +40,10 @@ public class ClientInputHandler implements Runnable {
         buffer.flip();
         byte[] bytes = new byte[buffer.remaining()];
         buffer.get(bytes);
-        return new String(bytes, StandardCharsets.UTF_8).strip();
+        return new String(bytes, StandardCharsets.UTF_8)
+            .strip()
+            .replaceAll("//s+", "")
+            .replaceAll(ILLEGAL_CHARACTERS, "");
     }
 
     private void writeToBuffer(String result) {

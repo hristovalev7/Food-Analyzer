@@ -32,14 +32,16 @@ public class NutrientDeserializer implements JsonDeserializer<Nutrient> {
             amount = nutrientListEntry.get("amount").getAsDouble();
         }
 
-        return new Nutrient(name, unitName, amount);
+        int nutrientId = nutrient.get("id").getAsInt();
+
+        return new Nutrient(name, unitName, amount, nutrientId);
     }
 
     private Nutrient deserializeResponseByName(JsonObject nutrientListEntry) {
         String name = nutrientListEntry.get("nutrientName").getAsString();
         String unitName = nutrientListEntry.get("unitName").getAsString();
         double value = nutrientListEntry.get("value").getAsDouble();
-
-        return new Nutrient(name, unitName, value);
+        int nutrientId = nutrientListEntry.get("nutrientId").getAsInt();
+        return new Nutrient(name, unitName, value, nutrientId);
     }
 }

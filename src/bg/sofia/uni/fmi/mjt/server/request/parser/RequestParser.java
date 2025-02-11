@@ -29,15 +29,25 @@ public class RequestParser {
             arguments = strippedInput.substring(firstSpace + 1);
         } catch (IndexOutOfBoundsException e) {
             //TODO: log this
-            return new InvalidRequest(input);
+            return new InvalidRequest();
         }
 
         //TODO; think of something for the parseInt error
         return switch (request) {
             case GET_FOOD -> new GetFood(arguments, requester);
-            case GET_FOOD_REPORT -> new GetFoodReport(Integer.parseInt(arguments), requester);
+            case GET_FOOD_REPORT -> handleFoodReport(arguments);
             case GET_FOOD_BY_BARCODE -> new GetFoodByBarcode(arguments, requester);
-            default -> new InvalidRequest(input);
+            default -> new InvalidRequest();
         };
+    }
+
+    private Request handleFoodReport(String arguments) {
+        int id;
+        try {
+            id = Integer.parseInt(arguments);
+        } catch (NumberFormatException e) {
+            return new InvalidRequest();
+        }
+        return new GetFoodReport(id, requester);
     }
 }
