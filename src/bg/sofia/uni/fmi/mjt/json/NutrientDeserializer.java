@@ -26,7 +26,11 @@ public class NutrientDeserializer implements JsonDeserializer<Nutrient> {
         JsonObject nutrient = nutrientListEntry.get("nutrient").getAsJsonObject();
         String name = nutrient.get("name").getAsString();
         String unitName = nutrient.get("unitName").getAsString();
-        double amount = nutrientListEntry.get("amount").getAsDouble();
+
+        Double amount = null;
+        if (nutrient.has("amount")) {
+            amount = nutrientListEntry.get("amount").getAsDouble();
+        }
 
         return new Nutrient(name, unitName, amount);
     }

@@ -5,6 +5,7 @@ import bg.sofia.uni.fmi.mjt.api.response.Food;
 import bg.sofia.uni.fmi.mjt.api.response.Nutrient;
 import bg.sofia.uni.fmi.mjt.api.response.Response;
 import bg.sofia.uni.fmi.mjt.json.NutrientDeserializer;
+import bg.sofia.uni.fmi.mjt.server.cache.Cache;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -14,6 +15,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Arrays;
 import java.util.List;
 
 public class Requester {
@@ -28,23 +30,50 @@ public class Requester {
 
     private final ApiKey apiKey;
     private final HttpClient httpClient;
+    private final Cache cache;
     private final Gson gson;
 
-    public Requester(String apiKey, HttpClient client) {
+    public Requester(String apiKey, HttpClient client, Cache cache) {
         this.apiKey = ApiKey.from(apiKey);
         this.httpClient = client;
+        this.cache = cache;
         this.gson = new GsonBuilder()
             .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
             .create();
     }
 
     public Food findById(int id) {
+        Food food = cache.getById(id);
+
+        if (food == null) {
+            Food result = requestById(id);
+            cache.cache(result);
+            return result;
+        }
+
+        return food;
+    }
+
+    private Food requestById(int id) {
         URI uri = URI.create(ID_URL + id + QUERY_DELIMITER + Query.from(apiKey, List.of()));
         HttpResponse<String> response = sendRequest(uri);
         return gson.fromJson(response.body(), Food.class);
     }
 
-    public List<Food> findByKeywords(List<String> keywords) {
+    public List<Food> findByKeywords(String query) {
+        List<Food> foods = cache.getByQuery(query);
+
+        if (foods == null) {
+            List<String> keywords = Arrays.stream(query.split(" ")).toList();
+            List<Food> result = requestByKeywords(keywords);
+            cache.cache(query, result);
+            return result;
+        }
+
+        return foods;
+    }
+
+    private List<Food> requestByKeywords(List<String> keywords) {
         RequestParameters parameters = RequestParameters.builder()
             .setKeywords(keywords)
             .setRequireAllWords(true)
@@ -54,28 +83,6 @@ public class Requester {
         Response response = request(parameters);
         return response.foods();
     }
-
-    /*
-    private List<Food> requestRemaining(Response firstResponse, List<String> keywords) {
-        List<Food> foods = new ArrayList<>();
-        int currentPage = firstResponse.currentPage();
-        int totalPages = firstResponse.totalPages();
-
-        while (currentPage <= totalPages) {
-            RequestParameters parameters = RequestParameters.builder()
-                .setKeywords(keywords)
-                .setPageNumber(currentPage + 1)
-                .setRequireAllWords(true)
-                .setPageSize(MAX_PAGE_SIZE)
-                .build();
-
-            Response currentResponse = request(parameters);
-            foods.addAll(currentResponse.foods());
-            ++currentPage;
-        }
-
-        return foods;
-    }*/
 
     private Response request(RequestParameters parameters) {
         URI uri = URI.create(KEYWORDS_URL + Query.from(apiKey, parameters.getParameters()));
@@ -90,15 +97,14 @@ public class Requester {
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
-            //TODO: don't throw log, instead
+            //TODO: don't throw, log instead
             throw new UncheckedIOException("There was an error while sending the request", e);
         } catch (InterruptedException e) {
-            //TODO: don't throw log, instead
+            //TODO: don't throw, log instead
             throw new RuntimeException("Interrupted while sending the request", e);
         }
 
-        //TODO: handle the response code if
-        // If it is an error then throw a checked exception
+        //TODO: log the response!!!!
 
         return response;
     }

@@ -2,22 +2,25 @@ package bg.sofia.uni.fmi.mjt.server.cache;
 
 import bg.sofia.uni.fmi.mjt.api.response.Food;
 import bg.sofia.uni.fmi.mjt.exception.CorruptedCacheException;
-import bg.sofia.uni.fmi.mjt.json.NutrientDeserializer;
 import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class Cache {
     private static final String SUFFIX = ".txt";
@@ -27,7 +30,6 @@ public class Cache {
     private static final Path FOODS_DIRECTORY = Path.of(CACHE_DIRECTORY.toString(), "foods");
     private static final Path IDS_FILE = Path.of(CACHE_DIRECTORY.toString(), "ids" + SUFFIX);
 
-    private Map<String, String> queries;
     private Map<String, Integer> barcodes;
     private Set<Integer> ids;
 
@@ -57,6 +59,10 @@ public class Cache {
     }
 
     public synchronized Food getById(int id) {
+        if (!ids.contains(id)) {
+            return null;
+        }
+
         Path foodFile = Paths.get(FOODS_DIRECTORY.toString(), id + SUFFIX);
 
         Food food;
@@ -71,7 +77,7 @@ public class Cache {
     }
 
     public synchronized void cache(String query, List<Food> foods) {
-        cacheInMemory(query, foods);
+        cacheInMemory(foods);
         cacheInFileSystem(query, foods);
     }
 
@@ -79,11 +85,11 @@ public class Cache {
         cacheFood(food);
     }
 
-    private void cacheInMemory(String query, List<Food> foods) {
-        queries.put(query, gson.toJson(foods));
+    private void cacheInMemory(List<Food> foods) {
         for (Food food : foods) {
-            //TODO: if food isn't branded, then gtinUpc is null
-            barcodes.put(food.gtinUpc(), food.fdcId());
+            if (food.gtinUpc() != null) {
+                barcodes.put(food.gtinUpc(), food.fdcId());
+            }
             ids.add(food.fdcId());
         }
     }
@@ -108,13 +114,14 @@ public class Cache {
     private void cacheFood(Food food) {
         Path barcodeFile = Paths.get(BARCODE_DIRECTORY.toString(), food.gtinUpc() + SUFFIX);
         Path foodFile = Paths.get(FOODS_DIRECTORY.toString(), food.fdcId() + SUFFIX);
-        Path idFile = Paths.get(IDS_FILE.toString(), food.gtinUpc() + SUFFIX);
 
         try (BufferedWriter barcodeWriter = Files.newBufferedWriter(barcodeFile);
              BufferedWriter foodWriter = Files.newBufferedWriter(foodFile);
-             BufferedWriter idWriter = Files.newBufferedWriter(idFile);) {
+             BufferedWriter idWriter = Files.newBufferedWriter(IDS_FILE, StandardOpenOption.APPEND)) {
 
-            barcodeWriter.write(food.fdcId() + System.lineSeparator());
+            if (food.gtinUpc() != null) {
+                barcodeWriter.write(food.fdcId() + System.lineSeparator());
+            }
             foodWriter.write(gson.toJson(food) + System.lineSeparator());
             idWriter.write(food.fdcId() + System.lineSeparator());
 
@@ -124,47 +131,37 @@ public class Cache {
     }
 
     public Cache(Logger logger) {
-        this.gson = new GsonBuilder()
-            .registerTypeAdapter(NutrientDeserializer.class, new NutrientDeserializer())
-            .create();
+        this.gson = new Gson();
         this.logger = logger;
         loadCache();
+        createDirectories();
+        System.out.println("DELETEME");
+    }
+
+    private void createDirectories() {
+        try {
+            Files.createDirectories(CACHE_DIRECTORY);
+            Files.createDirectories(BARCODE_DIRECTORY);
+            Files.createDirectories(FOODS_DIRECTORY);
+            Files.createDirectories(QUERIES_DIRECTORY);
+            if (Files.notExists(IDS_FILE)) {
+                Files.createFile(IDS_FILE);
+            }
+        } catch (IOException e) {
+            //TODO: log
+            throw new UncheckedIOException("Couldn't create the cache directory", e);
+        }
     }
 
     private void loadCache() {
+        barcodes = new HashMap<>();
+        ids = new HashSet<>();
         if (!Files.exists(CACHE_DIRECTORY)) {
             return;
             //TODO: log
         }
-
-        loadQueries();
         loadBarcodes();
         loadIds();
-    }
-
-    private void loadQueries() {
-        if (!Files.exists(QUERIES_DIRECTORY)) {
-            //TODO: log
-            return;
-        }
-
-        try {
-            readQueries();
-        } catch (IOException e) {
-            //TODO:log
-            throw new CorruptedCacheException("Failed to load cache queries", e);
-        }
-    }
-
-    private void readQueries() throws IOException {
-        DirectoryStream<Path> queriesDirectory = Files.newDirectoryStream(QUERIES_DIRECTORY, "*" + SUFFIX);
-        for (Path path : queriesDirectory) {
-            BufferedReader queryFile = Files.newBufferedReader(path);
-            String line = queryFile.readLine();
-            String fileName = path.getFileName().toString();
-            queries.put(fileName, line);
-            queryFile.close();
-        }
     }
 
     private void loadBarcodes() {
@@ -187,7 +184,9 @@ public class Cache {
             BufferedReader barcodeFile = Files.newBufferedReader(path);
             String line = barcodeFile.readLine();
             String fileName = path.getFileName().toString();
-            barcodes.put(fileName, Integer.parseInt(line));
+            if (line != null) {
+                barcodes.put(fileName, Integer.parseInt(line));
+            }
             barcodeFile.close();
         }
     }
@@ -208,16 +207,8 @@ public class Cache {
 
     private void readIds() throws IOException {
         BufferedReader idsFile = Files.newBufferedReader(IDS_FILE);
-        String line = idsFile.readLine();
-        Integer id = Integer.parseInt(line);
-        ids.add(id);
+        List<Integer> idList = idsFile.lines().map(Integer::parseInt).toList();
+        ids.addAll(idList);
         idsFile.close();
     }
-
-    //TODO: Константите ще са тук
-    // Ще отвори файловете
-    // Ще обработи това което има
-    // Ще го даде на MemoryCache
-    // Ще отвори нужните writer-и
-    // Ще даде writer-ите на FileCache
 }

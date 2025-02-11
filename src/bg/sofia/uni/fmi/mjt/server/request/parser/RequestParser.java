@@ -20,12 +20,18 @@ public class RequestParser {
 
     public Request parse(String input) {
         String strippedInput = input.strip();
-        //TODO: edge cases for no ' ', null, empty, etc.
-        int firstSpace = strippedInput.indexOf(' ');
-        String request = strippedInput.substring(0, firstSpace);
-        String arguments = strippedInput.substring(firstSpace + 1);
+        String request;
+        String arguments;
 
-        //TODO: edge cases arguments is not a parasble int, etc.
+        try {
+            int firstSpace = strippedInput.indexOf(' ');
+            request = strippedInput.substring(0, firstSpace);
+            arguments = strippedInput.substring(firstSpace + 1);
+        } catch (IndexOutOfBoundsException e) {
+            //TODO: log this
+            return new InvalidRequest(input);
+        }
+
         return switch (request) {
             case GET_FOOD -> new GetFood(arguments, requester);
             case GET_FOOD_REPORT -> new GetFoodReport(Integer.parseInt(arguments), requester);

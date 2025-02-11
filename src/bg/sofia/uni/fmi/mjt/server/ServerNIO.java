@@ -35,7 +35,6 @@ public class ServerNIO {
     private final ExecutorService inputExecutor;
     private final ExecutorService requesterExecutor;
     private final Requester requester;
-//    private final Cache cache;
 
     public ServerNIO() {
         running = false;
@@ -43,8 +42,7 @@ public class ServerNIO {
         logger = new Logger();
         inputExecutor = Executors.newSingleThreadExecutor();
         requesterExecutor = Executors.newCachedThreadPool();
-        requester = new Requester(getApiKey(), HttpClient.newHttpClient());
-//        cache = new Cache(logger);
+        requester = new Requester(getApiKey(), HttpClient.newHttpClient(), new Cache(logger));
     }
 
     private String getApiKey() {
