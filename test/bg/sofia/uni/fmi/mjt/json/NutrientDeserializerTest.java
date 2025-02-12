@@ -34,12 +34,14 @@ public class NutrientDeserializerTest {
     @Test
     void testDeserializeIdResponse() {
         Food actual = gson.fromJson(ID_RESPONSE, Food.class);
-        assertEquals(EXPECTED_FOOD, actual);
+        assertEquals(EXPECTED_FOOD, actual,
+            "Gson needs to be able to deserialize when the nutrient id and unitName are in a nested json object");
     }
 
     @Test
     void testDeserializeQueryResponse() {
         Food actual = gson.fromJson(QUERY_RESPONSE, Food.class);
-        assertEquals(EXPECTED_FOOD, actual);
+        assertEquals(EXPECTED_FOOD, actual,
+            "Gson needs to be able to deserialize when the nutrient id and unitName are not in a nested json object");
     }
 }
