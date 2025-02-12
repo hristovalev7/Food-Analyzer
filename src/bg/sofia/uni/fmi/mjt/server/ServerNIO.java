@@ -55,10 +55,6 @@ public class ServerNIO {
         return running;
     }
 
-    public Logger getLogger() {
-        return logger;
-    }
-
     public void stop() {
         logger.log("Stopping the server");
         this.running = false;
