@@ -140,7 +140,9 @@ public class ServerNIO {
 
         try {
             readFromChannel(socketChannel, channelBuffer);
-            requestExecutor.execute(new ClientInputHandler(selector, key, requester));
+            Thread thread = new ClientInputHandler(selector, key, requester, logger);
+            thread.setName(socketChannel.getRemoteAddress().toString());
+            requestExecutor.execute(thread);
         } catch (ClientDisconnectedException e) {
             logger.log(e.getMessage());
             closeChannel(key);

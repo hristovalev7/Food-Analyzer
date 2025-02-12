@@ -1,26 +1,31 @@
 package bg.sofia.uni.fmi.mjt.server.thread;
 
 import bg.sofia.uni.fmi.mjt.api.request.Requester;
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
+import bg.sofia.uni.fmi.mjt.server.request.InvalidRequest;
 import bg.sofia.uni.fmi.mjt.server.request.Request;
 import bg.sofia.uni.fmi.mjt.server.request.parser.RequestParser;
 
+import java.nio.BufferOverflowException;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.charset.StandardCharsets;
 
-public class ClientInputHandler implements Runnable {
+public class ClientInputHandler extends Thread {
     private static final String ILLEGAL_CHARACTERS = "[^a-zA-Z0-9\\s-]";
     private final Selector selector;
     private final SelectionKey selectionKey;
     private final Requester requester;
     private final ByteBuffer buffer;
+    private final Logger logger;
 
-    public ClientInputHandler(Selector selector, SelectionKey selectionKey, Requester requester) {
+    public ClientInputHandler(Selector selector, SelectionKey selectionKey, Requester requester, Logger logger) {
         this.selector = selector;
         this.selectionKey = selectionKey;
         this.requester = requester;
         this.buffer = (ByteBuffer) selectionKey.attachment();
+        this.logger = logger;
     }
 
     @Override
@@ -28,10 +33,12 @@ public class ClientInputHandler implements Runnable {
         String clientInput = readFromBuffer();
 
         RequestParser requestParser = new RequestParser(requester);
+        logger.log("Client " + this.getName() + " executed request: " + clientInput);
         Request request = requestParser.parse(clientInput);
         String result = request.request();
 
         writeToBuffer(result);
+        logger.log("Client " + this.getName() + " received a response");
         selectionKey.interestOps(SelectionKey.OP_WRITE);
         selector.wakeup();
     }
@@ -47,8 +54,21 @@ public class ClientInputHandler implements Runnable {
 
     private void writeToBuffer(String result) {
         buffer.clear();
-        buffer.put(result.getBytes());
-        buffer.put(System.lineSeparator().getBytes());
+        try {
+            buffer.put(result.getBytes());
+            buffer.put(System.lineSeparator().getBytes());
+        } catch (BufferOverflowException e) {
+            logger.log(e);
+            handleOverflow();
+        }
         buffer.flip();
+    }
+
+    private void handleOverflow() {
+        Request invalidRequest = new InvalidRequest();
+        String response = invalidRequest.request();
+        buffer.clear();
+        buffer.put(response.getBytes());
+        buffer.put(System.lineSeparator().getBytes());
     }
 }
