@@ -16,7 +16,7 @@ public class NutrientDeserializerTest {
         .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
         .create();
     private static final Food EXPECTED_FOOD =
-        new Food("description", 1, "123456890", List.of(EXPECTED_NUTRIENT));
+        new Food("description", 1, "123456890", null, List.of(EXPECTED_NUTRIENT));
     private static final String ID_RESPONSE =
         "{\"fdcId\":1,\"description\":\"description\",\"gtinUpc\":\"123456890\",\"foodNutrients\":" +
             "[{\"type\":\"FoodNutrient\",\"nutrient\":" +

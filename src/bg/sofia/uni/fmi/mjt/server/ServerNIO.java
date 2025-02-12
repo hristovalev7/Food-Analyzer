@@ -18,6 +18,7 @@ import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
 import java.util.Iterator;
+import java.util.Scanner;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -25,7 +26,7 @@ import java.util.concurrent.Executors;
 public class ServerNIO {
     private static final int SERVER_PORT = 7777;
     private static final String SERVER_HOST = "localhost";
-    private static final int BUFFER_SIZE = 409600;
+    private static final int BUFFER_SIZE = 4096000;
 
     private boolean running;
     private Selector selector;
@@ -63,10 +64,11 @@ public class ServerNIO {
 
     public void start() {
         running = true;
-        inputExecutor.execute(new ServerInputHandler(this));
+        Scanner scanner = new Scanner(System.in);
+        inputExecutor.execute(new ServerInputHandler(this, scanner));
         logger.log("Server started on port " + SERVER_PORT);
 
-        try (ServerSocketChannel serverSocketChannel = ServerSocketChannel.open()) {
+        try (ServerSocketChannel serverSocketChannel = ServerSocketChannel.open(); scanner) {
             serverSocketChannel.bind(new InetSocketAddress(SERVER_HOST, SERVER_PORT));
             serverSocketChannel.configureBlocking(false);
 

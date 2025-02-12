@@ -8,20 +8,20 @@ import java.util.Scanner;
 
 public class ServerInputHandler implements Runnable {
     private final ServerNIO server;
+    private final Scanner scanner;
 
-    public ServerInputHandler(ServerNIO server) {
+    public ServerInputHandler(ServerNIO server, Scanner scanner) {
         this.server = server;
+        this.scanner = scanner;
     }
 
     @Override
     public void run() {
-        Scanner scanner = new Scanner(System.in);
         while (server.isRunning()) {
             String line = scanner.nextLine();
             CommandParser commandParser = new CommandParser(server);
             Command command = commandParser.parse(line);
             command.execute();
         }
-        scanner.close();
     }
 }

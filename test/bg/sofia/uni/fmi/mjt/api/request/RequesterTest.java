@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class RequesterTest {
@@ -24,7 +25,7 @@ public class RequesterTest {
         "{\"description\":\"description\",\"fdcId\":1,\"gtinUpc\":\"1234567890\",\"foodNutrients\":[]}";
     private static final String RESPONSE =
         "{\"currentPage\":1,\"totalPages\":1,\"foods\":[" + FOOD_RESPONSE + "]}";
-    private static final Food FOOD = new Food("description", 1, "1234567890", List.of());
+    private static final Food FOOD = new Food("description", 1, "1234567890", null, List.of());
     private final HttpResponse<String> httpResponse = Mockito.mock();
     private final HttpClient httpClient = Mockito.mock();
     private final Cache cache = Mockito.mock();
@@ -72,5 +73,28 @@ public class RequesterTest {
         when(httpResponse.body()).thenReturn(RESPONSE);
         List<Food> actual = requester.findByKeywords(keywords);
         assertEquals(List.of(FOOD), actual, "When the user query is not cached the server needs to make a request");
+    }
+
+    @Test
+    void testFindByKeywordsWhenIOExceptionThrownLogs() throws IOException, InterruptedException {
+        String keywords = "raffaello treat";
+        when(cache.getByQuery(keywords)).thenReturn(null);
+        doNothing().when(logger).log(anyString());
+        doNothing().when(cache).cache(any());
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(IOException.class);
+        requester.findByKeywords(keywords);
+        verify(logger).log(any(IOException.class));
+    }
+
+    @Test
+    void testFindByKeywordsWhenInterruptedExceptionThrownLogs() throws IOException, InterruptedException {
+        String keywords = "raffaello treat";
+        when(cache.getByQuery(keywords)).thenReturn(null);
+        doNothing().when(logger).log(anyString());
+        doNothing().when(cache).cache(any());
+        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(
+            InterruptedException.class);
+        requester.findByKeywords(keywords);
+        verify(logger).log(any(InterruptedException.class));
     }
 }
