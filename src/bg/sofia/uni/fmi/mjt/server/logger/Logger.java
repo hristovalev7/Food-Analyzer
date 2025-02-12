@@ -34,10 +34,17 @@ public class Logger {
         this.writer = Files.newBufferedWriter(logPath, StandardCharsets.UTF_8);
     }
 
+    public void log(String message, Throwable throwable) {
+        System.out.println(message);
+        System.out.println(throwable.getMessage());
+        log(throwable);
+    }
+
     public void log(String message) {
         if (writer == null) {
             return;
         }
+        System.out.println(message);
         write(message);
     }
 
@@ -54,6 +61,7 @@ public class Logger {
         if (writer == null) {
             return;
         }
+        System.out.println(throwable.getMessage());
         write(throwable);
     }
 

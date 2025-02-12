@@ -11,14 +11,12 @@ import bg.sofia.uni.fmi.mjt.server.thread.ServerInputHandler;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
-import java.net.SocketException;
 import java.net.http.HttpClient;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -33,7 +31,7 @@ public class ServerNIO {
     private Selector selector;
     private final Logger logger;
     private final ExecutorService inputExecutor;
-    private final ExecutorService requesterExecutor;
+    private final ExecutorService requestExecutor;
     private final Requester requester;
 
     public ServerNIO() {
@@ -41,7 +39,7 @@ public class ServerNIO {
         selector = null;
         logger = new Logger();
         inputExecutor = Executors.newSingleThreadExecutor();
-        requesterExecutor = Executors.newCachedThreadPool();
+        requestExecutor = Executors.newCachedThreadPool();
         requester = new Requester(getApiKey(), HttpClient.newHttpClient(), new Cache(logger), logger);
     }
 
@@ -71,6 +69,7 @@ public class ServerNIO {
         running = true;
         inputExecutor.execute(new ServerInputHandler(this));
         logger.log("Server started on port " + SERVER_PORT);
+
         try (ServerSocketChannel serverSocketChannel = ServerSocketChannel.open()) {
             serverSocketChannel.bind(new InetSocketAddress(SERVER_HOST, SERVER_PORT));
             serverSocketChannel.configureBlocking(false);
@@ -83,8 +82,8 @@ public class ServerNIO {
             }
         } catch (IOException e) {
             String message = "There was a problem starting the server";
-            logger.log(message);
-            throw new UncheckedIOException(message, e);
+            logger.log(message, e);
+            throw new UncheckedIOException("There was a problem starting the server", e);
         } finally {
             cleanup();
         }
@@ -130,7 +129,7 @@ public class ServerNIO {
 
             logger.log("Accepted connection from " + acceptedChannel.getRemoteAddress());
         } catch (IOException e) {
-            logger.log(e.getMessage() + System.lineSeparator() + Arrays.toString(e.getStackTrace()));
+            logger.log(e);
         }
     }
 
@@ -141,16 +140,12 @@ public class ServerNIO {
 
         try {
             readFromChannel(socketChannel, channelBuffer);
-            requesterExecutor.execute(new ClientInputHandler(selector, key, requester));
-            //TODO: edin catch s logger.log(e) i closeChannel(key)
+            requestExecutor.execute(new ClientInputHandler(selector, key, requester));
         } catch (ClientDisconnectedException e) {
             logger.log(e.getMessage());
             closeChannel(key);
-        } catch (SocketException e) {
-            logger.log("There was a problem with the client: " + e.getMessage());
-            closeChannel(key);
         } catch (IOException e) {
-            logger.log(e.getMessage() + System.lineSeparator() + Arrays.toString(e.getStackTrace()));
+            logger.log(e);
             closeChannel(key);
         }
     }
@@ -170,7 +165,7 @@ public class ServerNIO {
             writeToChannel(socketChannel, channelBuffer);
             key.interestOps(SelectionKey.OP_READ);
         } catch (IOException e) {
-            logger.log(e.getMessage() + System.lineSeparator() + Arrays.toString(e.getStackTrace()));
+            logger.log(e);
             closeChannel(key);
         }
     }
@@ -182,7 +177,7 @@ public class ServerNIO {
 
     private void cleanup() {
         inputExecutor.shutdown();
-        requesterExecutor.shutdown();
+        requestExecutor.shutdown();
         closeChannels();
         closeSelector();
         logger.close();
@@ -200,7 +195,7 @@ public class ServerNIO {
             key.channel().close();
             logger.log("Channel closed");
         } catch (IOException e) {
-            logger.log(e.getMessage() + System.lineSeparator() + Arrays.toString(e.getStackTrace()));
+            logger.log(e);
         }
     }
 
@@ -209,7 +204,7 @@ public class ServerNIO {
             logger.log("Selector closed");
             selector.close();
         } catch (IOException e) {
-            logger.log(e.getMessage() + System.lineSeparator() + Arrays.toString(e.getStackTrace()));
+            logger.log(e);
         }
     }
 }

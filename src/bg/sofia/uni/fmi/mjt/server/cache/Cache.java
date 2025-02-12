@@ -30,7 +30,7 @@ public class Cache {
     private static final Path QUERIES_DIRECTORY = Path.of(CACHE_DIRECTORY.toString(), "queries");
     private static final Path FOODS_DIRECTORY = Path.of(CACHE_DIRECTORY.toString(), "foods");
     private static final Path IDS_FILE = Path.of(CACHE_DIRECTORY.toString(), "ids" + SUFFIX);
-    // Черна магия от Troubleshooting Guide-а в GitHub repo-то на gson
+    // Черна магия от Troubleshooting guide-а в GitHub repo-то на gson
     private static final Type LIST_TYPE = new TypeToken<List<Food>>() {
     }.getType();
 
@@ -68,7 +68,6 @@ public class Cache {
         }
 
         Path foodFile = Paths.get(FOODS_DIRECTORY.toString(), id + SUFFIX);
-
         Food food;
         try (BufferedReader bufferedReader = Files.newBufferedReader(foodFile)) {
             food = gson.fromJson(bufferedReader, Food.class);
@@ -230,6 +229,8 @@ public class Cache {
     private void readIds() throws IOException {
         BufferedReader idsFile = Files.newBufferedReader(IDS_FILE);
         List<Integer> idList = idsFile.lines()
+            .map(String::strip)
+            .filter(line -> !line.isBlank())
             .map(Integer::parseInt)
             .toList();
         ids.addAll(idList);
