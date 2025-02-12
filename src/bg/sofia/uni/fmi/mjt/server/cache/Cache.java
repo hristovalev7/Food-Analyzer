@@ -45,6 +45,9 @@ public class Cache {
 
     public synchronized List<Food> getByQuery(String query) {
         Path queryFile = Paths.get(QUERIES_DIRECTORY.toString(), query + SUFFIX);
+        if (Files.notExists(queryFile)) {
+            return null;
+        }
 
         List<Food> foods;
         try (BufferedReader queryReader = Files.newBufferedReader(queryFile)) {
