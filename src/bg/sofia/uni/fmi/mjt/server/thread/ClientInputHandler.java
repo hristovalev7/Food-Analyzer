@@ -42,7 +42,6 @@ public class ClientInputHandler implements Runnable {
         buffer.get(bytes);
         return new String(bytes, StandardCharsets.UTF_8)
             .strip()
-            .replaceAll("//s+", "")
             .replaceAll(ILLEGAL_CHARACTERS, "");
     }
 

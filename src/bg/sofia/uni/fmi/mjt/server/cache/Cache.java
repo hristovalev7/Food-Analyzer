@@ -30,16 +30,14 @@ public class Cache {
     private static final Path QUERIES_DIRECTORY = Path.of(CACHE_DIRECTORY.toString(), "queries");
     private static final Path FOODS_DIRECTORY = Path.of(CACHE_DIRECTORY.toString(), "foods");
     private static final Path IDS_FILE = Path.of(CACHE_DIRECTORY.toString(), "ids" + SUFFIX);
-
     // Черна магия от Troubleshooting Guide-а в GitHub repo-то на gson
     private static final Type LIST_TYPE = new TypeToken<List<Food>>() {
     }.getType();
 
-    private Map<String, Integer> barcodes;
-    private Set<Integer> ids;
-
     private final Gson gson;
     private final Logger logger;
+    private final Map<String, Integer> barcodes;
+    private final Set<Integer> ids;
 
     public synchronized Integer getID(String barcode) {
         return barcodes.get(barcode);
@@ -52,7 +50,7 @@ public class Cache {
         try (BufferedReader queryReader = Files.newBufferedReader(queryFile)) {
             foods = gson.fromJson(queryReader, LIST_TYPE);
         } catch (IOException | JsonParseException e) {
-            //TODO: log
+            logger.log(e);
             return null;
         }
 
@@ -75,7 +73,7 @@ public class Cache {
         try (BufferedReader bufferedReader = Files.newBufferedReader(foodFile)) {
             food = gson.fromJson(bufferedReader, Food.class);
         } catch (IOException e) {
-            //TODO: log
+            logger.log(e);
             return null;
         }
 
@@ -119,7 +117,7 @@ public class Cache {
         try (BufferedWriter queryWriter = Files.newBufferedWriter(queryFile)) {
             queryWriter.write(gson.toJson(foods) + System.lineSeparator());
         } catch (IOException e) {
-            //TODO: log
+            logger.log(e);
         }
     }
 
@@ -138,16 +136,17 @@ public class Cache {
             idWriter.write(food.fdcId() + System.lineSeparator());
 
         } catch (IOException e) {
-            //TODO: log
+            logger.log(e);
         }
     }
 
     public Cache(Logger logger) {
         this.gson = new Gson();
         this.logger = logger;
+        this.barcodes = new HashMap<>();
+        this.ids = new HashSet<>();
         loadCache();
         createDirectories();
-        System.out.println("DELETEME");
     }
 
     private void createDirectories() {
@@ -156,36 +155,40 @@ public class Cache {
             Files.createDirectories(BARCODE_DIRECTORY);
             Files.createDirectories(FOODS_DIRECTORY);
             Files.createDirectories(QUERIES_DIRECTORY);
-            if (Files.notExists(IDS_FILE)) {
-                Files.createFile(IDS_FILE);
-            }
+            createIdsFile();
         } catch (IOException e) {
-            //TODO: log
+            logger.log(e);
             throw new UncheckedIOException("Couldn't create the cache directory", e);
         }
     }
 
+    private void createIdsFile() throws IOException {
+        if (Files.notExists(IDS_FILE)) {
+            Files.createFile(IDS_FILE);
+        }
+    }
+
     private void loadCache() {
-        barcodes = new HashMap<>();
-        ids = new HashSet<>();
-        if (!Files.exists(CACHE_DIRECTORY)) {
+        logger.log("Loading cache");
+        if (Files.notExists(CACHE_DIRECTORY)) {
+            logger.log("The cache directory does not exist");
             return;
-            //TODO: log
         }
         loadBarcodes();
         loadIds();
     }
 
     private void loadBarcodes() {
-        if (!Files.exists(BARCODE_DIRECTORY)) {
+        if (Files.notExists(BARCODE_DIRECTORY)) {
+            logger.log("Barcode directory does not exist");
             return;
-            //TODO:log
         }
 
         try {
             readBarcodes();
+            logger.log("Loaded barcodes");
         } catch (IOException e) {
-            //TODO:log
+            logger.log(e);
             throw new CorruptedCacheException("Failed to load cache barcodes", e);
         }
     }
@@ -196,24 +199,29 @@ public class Cache {
             BufferedReader barcodeFile = Files.newBufferedReader(path);
             String line = barcodeFile.readLine();
             String fileName = path.getFileName().toString().replaceAll(SUFFIX, "");
-            if (line != null) {
-                barcodes.put(fileName, Integer.parseInt(line));
-            }
+            putInBarcodes(fileName, line);
             barcodeFile.close();
         }
     }
 
+    private void putInBarcodes(String fileName, String line) {
+        try {
+            barcodes.put(fileName, Integer.parseInt(line));
+        } catch (NumberFormatException e) {
+            logger.log("Couldn't parse barcode: " + line);
+        }
+    }
+
     private void loadIds() {
-        if (!Files.exists(IDS_FILE)) {
-            //TODO: logs
-            logger.log("ids.txt not found");
+        if (Files.notExists(IDS_FILE)) {
+            logger.log("ids.txt does not exist");
             return;
         }
 
         try {
             readIds();
+            logger.log("Loaded ids");
         } catch (IOException | NumberFormatException e) {
-            //TODO: logs
             logger.log(e);
             throw new CorruptedCacheException("Failed to load cache ids", e);
         }
@@ -221,7 +229,9 @@ public class Cache {
 
     private void readIds() throws IOException {
         BufferedReader idsFile = Files.newBufferedReader(IDS_FILE);
-        List<Integer> idList = idsFile.lines().map(Integer::parseInt).toList();
+        List<Integer> idList = idsFile.lines()
+            .map(Integer::parseInt)
+            .toList();
         ids.addAll(idList);
         idsFile.close();
     }

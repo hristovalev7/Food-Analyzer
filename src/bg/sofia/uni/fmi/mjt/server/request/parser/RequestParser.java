@@ -32,7 +32,6 @@ public class RequestParser {
             return new InvalidRequest();
         }
 
-        //TODO; think of something for the parseInt error
         return switch (request) {
             case GET_FOOD -> new GetFood(arguments, requester);
             case GET_FOOD_REPORT -> handleFoodReport(arguments);

@@ -7,7 +7,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 
 public class Logger {
     private static final Path LOG_DIRECTORY = Paths.get("logs");
@@ -44,11 +43,8 @@ public class Logger {
 
     private synchronized void write(String message) {
         try {
-            writer.write(LocalDateTime.now() + ": " + message);
-            writer.newLine();
+            writer.write(LocalDateTime.now() + ": " + message + System.lineSeparator());
             writer.flush();
-
-            System.out.println(message);
         } catch (IOException e) {
             System.out.println("There was an error writing to the log file: " + logPath);
         }
@@ -63,14 +59,17 @@ public class Logger {
 
     private synchronized void write(Throwable throwable) {
         try {
-            writer.write(LocalDateTime.now() + ": " + throwable.getMessage());
-            writer.newLine();
-            writer.write(Arrays.toString(throwable.getStackTrace()));
+            writer.write(LocalDateTime.now() + ": " + throwable.getMessage() + System.lineSeparator());
+            writeStackTrace(throwable);
             writer.flush();
-
-            System.out.println(throwable.getMessage());
         } catch (IOException e) {
             System.out.println("There was an error writing the log file: " + logPath);
+        }
+    }
+
+    private void writeStackTrace(Throwable throwable) throws IOException {
+        for (StackTraceElement stackTraceElement : throwable.getStackTrace()) {
+            writer.write(stackTraceElement.toString() + System.lineSeparator());
         }
     }
 
