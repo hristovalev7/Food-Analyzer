@@ -1,6 +1,7 @@
 package bg.sofia.uni.fmi.mjt.server.request.parser;
 
 import bg.sofia.uni.fmi.mjt.api.request.Requester;
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import bg.sofia.uni.fmi.mjt.server.request.GetFood;
 import bg.sofia.uni.fmi.mjt.server.request.GetFoodByBarcode;
 import bg.sofia.uni.fmi.mjt.server.request.GetFoodReport;
@@ -13,9 +14,11 @@ public class RequestParser {
     private static final String GET_FOOD_BY_BARCODE = "get-food-by-barcode";
 
     private final Requester requester;
+    private final Logger logger;
 
-    public RequestParser(Requester requester) {
+    public RequestParser(Requester requester, Logger logger) {
         this.requester = requester;
+        this.logger = logger;
     }
 
     public Request parse(String input) {
@@ -28,7 +31,7 @@ public class RequestParser {
             request = strippedInput.substring(0, firstSpace);
             arguments = strippedInput.substring(firstSpace + 1);
         } catch (IndexOutOfBoundsException e) {
-            //TODO: log this
+            logger.log(e);
             return new InvalidRequest();
         }
 

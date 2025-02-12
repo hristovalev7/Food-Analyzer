@@ -32,7 +32,7 @@ public class ClientInputHandler extends Thread {
     public void run() {
         String clientInput = readFromBuffer();
 
-        RequestParser requestParser = new RequestParser(requester);
+        RequestParser requestParser = new RequestParser(requester, logger);
         logger.log("Client " + this.getName() + " executed request: " + clientInput);
         Request request = requestParser.parse(clientInput);
         String result = request.request();
