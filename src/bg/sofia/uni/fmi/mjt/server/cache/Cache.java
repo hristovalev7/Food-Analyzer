@@ -60,11 +60,6 @@ public class Cache {
         return foods;
     }
 
-    public synchronized Food getByBarcode(String barcode) {
-        Integer id = barcodes.get(barcode);
-        return getById(id);
-    }
-
     public synchronized Food getById(int id) {
         if (!ids.contains(id)) {
             return null;
@@ -91,7 +86,7 @@ public class Cache {
     }
 
     public synchronized void cache(Food food) {
-        if (food == null) {
+        if (food == null || food.isBlank()) {
             return;
         }
         cacheFood(food);

@@ -17,8 +17,16 @@ public class GetFoodReport implements Request {
 
     @Override
     public String request() {
-        Gson gson = new Gson();
         Food food = requester.findById(id);
+        return handleResponse(food);
+    }
+
+    private String handleResponse(Food food) {
+        Gson gson = new Gson();
+        if (food == null || food.isBlank()) {
+            InvalidRequest request = new InvalidRequest();
+            return request.request();
+        }
         return gson.toJson(List.of(food));
     }
 }

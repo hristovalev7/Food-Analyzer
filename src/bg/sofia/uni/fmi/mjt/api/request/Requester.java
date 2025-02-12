@@ -50,19 +50,19 @@ public class Requester {
         if (id == null) {
             return null;
         }
+
         return findById(id);
     }
 
     public Food findById(int id) {
         Food food = cache.getById(id);
-
-        if (food == null) {
-            Food result = requestById(id);
-            cache.cache(result);
-            return result;
+        if (food != null) {
+            return food;
         }
 
-        return food;
+        Food result = requestById(id);
+        cache.cache(result);
+        return result;
     }
 
     private Food requestById(int id) {
@@ -73,15 +73,14 @@ public class Requester {
 
     public List<Food> findByKeywords(String query) {
         List<Food> foods = cache.getByQuery(query);
-
-        if (foods == null) {
-            List<String> keywords = Arrays.stream(query.split(" ")).toList();
-            List<Food> result = requestByKeywords(keywords);
-            cache.cache(query, result);
-            return result;
+        if (foods != null) {
+            return foods;
         }
 
-        return foods;
+        List<String> keywords = Arrays.stream(query.split(" ")).toList();
+        List<Food> result = requestByKeywords(keywords);
+        cache.cache(query, result);
+        return result;
     }
 
     private List<Food> requestByKeywords(List<String> keywords) {

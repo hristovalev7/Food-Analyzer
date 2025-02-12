@@ -17,8 +17,12 @@ public class GetFoodByBarcode implements Request {
 
     @Override
     public String request() {
-        Gson gson = new Gson();
         Food food = requester.findByBarcode(barcode);
+        return handleResponse(food);
+    }
+
+    private String handleResponse(Food food) {
+        Gson gson = new Gson();
         if (food == null) {
             InvalidRequest request = new InvalidRequest();
             return request.request();
