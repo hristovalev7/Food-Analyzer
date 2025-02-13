@@ -166,7 +166,7 @@ public class Cache {
     }
 
     private void loadCache() {
-        logger.log("Loading cache");
+        logger.log("Loading cache...");
         if (Files.notExists(CACHE_DIRECTORY)) {
             logger.log("The cache directory does not exist");
             return;
@@ -202,6 +202,9 @@ public class Cache {
     }
 
     private void putInBarcodes(String fileName, String line) {
+        if (line == null) {
+            return;
+        }
         try {
             barcodes.put(fileName, Integer.parseInt(line));
         } catch (NumberFormatException e) {
