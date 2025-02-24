@@ -5,11 +5,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 
 public class Logger {
-    private static final Path LOG_DIRECTORY = Paths.get("logs");
+    private static final Path LOG_DIRECTORY = Path.of("logs");
     private static final String SUFFIX = ".log";
 
     private final Path logPath;

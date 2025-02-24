@@ -15,7 +15,6 @@ import java.lang.reflect.Type;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,7 +43,7 @@ public class Cache {
     }
 
     public synchronized List<Food> getByQuery(String query) {
-        Path queryFile = Paths.get(QUERIES_DIRECTORY.toString(), query + SUFFIX);
+        Path queryFile = Path.of(QUERIES_DIRECTORY.toString(), query + SUFFIX);
         if (Files.notExists(queryFile)) {
             return null;
         }
@@ -65,7 +64,7 @@ public class Cache {
             return null;
         }
 
-        Path foodFile = Paths.get(FOODS_DIRECTORY.toString(), id + SUFFIX);
+        Path foodFile = Path.of(FOODS_DIRECTORY.toString(), id + SUFFIX);
         Food food;
         try (BufferedReader bufferedReader = Files.newBufferedReader(foodFile)) {
             food = gson.fromJson(bufferedReader, Food.class);
@@ -109,7 +108,7 @@ public class Cache {
     }
 
     private void cacheQuery(String query, List<Food> foods) {
-        Path queryFile = Paths.get(QUERIES_DIRECTORY.toString(), query + SUFFIX);
+        Path queryFile = Path.of(QUERIES_DIRECTORY.toString(), query + SUFFIX);
 
         try (BufferedWriter queryWriter = Files.newBufferedWriter(queryFile)) {
             queryWriter.write(gson.toJson(foods) + System.lineSeparator());
@@ -119,8 +118,8 @@ public class Cache {
     }
 
     private void cacheFood(Food food) {
-        Path barcodeFile = Paths.get(BARCODE_DIRECTORY.toString(), food.gtinUpc() + SUFFIX);
-        Path foodFile = Paths.get(FOODS_DIRECTORY.toString(), food.fdcId() + SUFFIX);
+        Path barcodeFile = Path.of(BARCODE_DIRECTORY.toString(), food.gtinUpc() + SUFFIX);
+        Path foodFile = Path.of(FOODS_DIRECTORY.toString(), food.fdcId() + SUFFIX);
 
         try (BufferedWriter barcodeWriter = Files.newBufferedWriter(barcodeFile);
              BufferedWriter foodWriter = Files.newBufferedWriter(foodFile);
