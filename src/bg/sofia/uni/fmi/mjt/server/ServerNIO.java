@@ -171,7 +171,9 @@ public class ServerNIO {
     }
 
     private void writeToChannel(SocketChannel socketChannel, ByteBuffer channelBuffer) throws IOException {
-        socketChannel.write(channelBuffer);
+        while (channelBuffer.hasRemaining()) {
+            socketChannel.write(channelBuffer);
+        }
         channelBuffer.clear();
     }
 
