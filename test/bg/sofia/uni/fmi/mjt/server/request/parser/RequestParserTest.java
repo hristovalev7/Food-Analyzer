@@ -1,6 +1,6 @@
 package bg.sofia.uni.fmi.mjt.server.request.parser;
 
-import bg.sofia.uni.fmi.mjt.api.request.Requester;
+import bg.sofia.uni.fmi.mjt.api.request.HttpRequester;
 import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import bg.sofia.uni.fmi.mjt.server.request.GetFood;
 import bg.sofia.uni.fmi.mjt.server.request.GetFoodByBarcode;
@@ -16,7 +16,7 @@ import static org.mockito.Mockito.doNothing;
 
 public class RequestParserTest {
     private final Logger logger = Mockito.mock();
-    private final Requester requester = Mockito.mock();
+    private final HttpRequester requester = Mockito.mock();
 
     private final RequestParser requestParser = new RequestParser(requester, logger);
 

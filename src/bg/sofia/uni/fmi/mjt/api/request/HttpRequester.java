@@ -18,7 +18,7 @@ import java.net.http.HttpResponse;
 import java.util.Arrays;
 import java.util.List;
 
-public class Requester {
+public class HttpRequester {
     private static final Character QUERY_DELIMITER = '?';
     private static final String SCHEME = "https://";
     private static final String HOST = "api.nal.usda.gov/fdc";
@@ -35,7 +35,7 @@ public class Requester {
     private final Logger logger;
     private final Gson gson;
 
-    public Requester(String apiKey, HttpClient client, Cache cache, Logger logger) {
+    public HttpRequester(String apiKey, HttpClient client, Cache cache, Logger logger) {
         this.apiKey = ApiKey.from(apiKey);
         this.httpClient = client;
         this.cache = cache;

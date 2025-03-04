@@ -1,6 +1,6 @@
 package bg.sofia.uni.fmi.mjt.server.thread;
 
-import bg.sofia.uni.fmi.mjt.api.request.Requester;
+import bg.sofia.uni.fmi.mjt.api.request.HttpRequester;
 import bg.sofia.uni.fmi.mjt.api.response.Food;
 import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 public class ClientInputHandlerTest {
     private final Selector selector = Mockito.mock();
     private final SelectionKey selectionKey = Mockito.mock();
-    private final Requester requester = Mockito.mock();
+    private final HttpRequester requester = Mockito.mock();
     private final Logger logger = Mockito.mock();
     private ByteBuffer buffer;
     private ClientInputHandler clientInputHandler;

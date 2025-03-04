@@ -29,7 +29,6 @@ public class Cache {
     private static final Path QUERIES_DIRECTORY = Path.of(CACHE_DIRECTORY.toString(), "queries");
     private static final Path FOODS_DIRECTORY = Path.of(CACHE_DIRECTORY.toString(), "foods");
     private static final Path IDS_FILE = Path.of(CACHE_DIRECTORY.toString(), "ids" + SUFFIX);
-    // Черна магия от Troubleshooting guide-а в GitHub repo-то на gson
     private static final Type LIST_TYPE = new TypeToken<List<Food>>() {
     }.getType();
 

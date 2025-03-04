@@ -20,7 +20,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-public class RequesterTest {
+public class HttpRequesterTest {
     private static final String FOOD_RESPONSE =
         "{\"description\":\"description\",\"fdcId\":1,\"gtinUpc\":\"1234567890\",\"foodNutrients\":[]}";
     private static final String RESPONSE =
@@ -31,7 +31,7 @@ public class RequesterTest {
     private final Cache cache = Mockito.mock();
     private final Logger logger = Mockito.mock();
 
-    private final Requester requester = new Requester("API_KEY", httpClient, cache, logger);
+    private final HttpRequester requester = new HttpRequester("API_KEY", httpClient, cache, logger);
 
     @Test
     void testFindByIdNotCached() throws IOException, InterruptedException {
@@ -43,6 +43,7 @@ public class RequesterTest {
         when(httpResponse.statusCode()).thenReturn(200);
         when(httpResponse.body()).thenReturn(FOOD_RESPONSE);
         Food actual = requester.findById(id);
+        verify(httpClient).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
         assertEquals(FOOD, actual, "When an id is not cached, the server needs to make a request");
     }
 
@@ -51,6 +52,7 @@ public class RequesterTest {
         int id = 1;
         when(cache.getById(id)).thenReturn(FOOD);
         Food actual = requester.findById(id);
+        verify(cache).getById(id);
         assertEquals(FOOD, actual, "When the id is cached, the server needs to return the entry in the cache");
     }
 
@@ -72,6 +74,7 @@ public class RequesterTest {
         when(httpResponse.statusCode()).thenReturn(200);
         when(httpResponse.body()).thenReturn(RESPONSE);
         List<Food> actual = requester.findByKeywords(keywords);
+        verify(httpClient).send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class));
         assertEquals(List.of(FOOD), actual, "When the user query is not cached the server needs to make a request");
     }
 

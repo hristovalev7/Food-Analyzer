@@ -1,6 +1,6 @@
 package bg.sofia.uni.fmi.mjt.server.thread;
 
-import bg.sofia.uni.fmi.mjt.api.request.Requester;
+import bg.sofia.uni.fmi.mjt.api.request.HttpRequester;
 import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import bg.sofia.uni.fmi.mjt.server.request.InvalidRequest;
 import bg.sofia.uni.fmi.mjt.server.request.Request;
@@ -16,11 +16,11 @@ public class ClientInputHandler extends Thread {
     private static final String ILLEGAL_CHARACTERS = "[^a-zA-Z0-9\\s-]";
     private final Selector selector;
     private final SelectionKey selectionKey;
-    private final Requester requester;
+    private final HttpRequester requester;
     private final ByteBuffer buffer;
     private final Logger logger;
 
-    public ClientInputHandler(Selector selector, SelectionKey selectionKey, Requester requester, Logger logger) {
+    public ClientInputHandler(Selector selector, SelectionKey selectionKey, HttpRequester requester, Logger logger) {
         this.selector = selector;
         this.selectionKey = selectionKey;
         this.requester = requester;

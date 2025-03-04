@@ -1,6 +1,6 @@
 package bg.sofia.uni.fmi.mjt.server;
 
-import bg.sofia.uni.fmi.mjt.api.request.Requester;
+import bg.sofia.uni.fmi.mjt.api.request.HttpRequester;
 import bg.sofia.uni.fmi.mjt.exception.ApiKeyNotFoundException;
 import bg.sofia.uni.fmi.mjt.exception.ClientDisconnectedException;
 import bg.sofia.uni.fmi.mjt.server.cache.Cache;
@@ -33,7 +33,7 @@ public class ServerNIO {
     private final Logger logger;
     private final ExecutorService inputExecutor;
     private final ExecutorService requestExecutor;
-    private final Requester requester;
+    private final HttpRequester requester;
 
     public ServerNIO() {
         running = false;
@@ -41,7 +41,7 @@ public class ServerNIO {
         logger = new Logger();
         inputExecutor = Executors.newSingleThreadExecutor();
         requestExecutor = Executors.newCachedThreadPool();
-        requester = new Requester(getApiKey(), HttpClient.newHttpClient(), new Cache(logger), logger);
+        requester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), new Cache(logger), logger);
     }
 
     private String getApiKey() {
