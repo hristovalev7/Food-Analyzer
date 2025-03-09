@@ -37,7 +37,7 @@ public class HttpRequesterTest {
     void testFindByIdNotCached() throws IOException, InterruptedException {
         int id = 1;
         when(cache.getById(id)).thenReturn(null);
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         doNothing().when(cache).cache(any());
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
         when(httpResponse.statusCode()).thenReturn(200);
@@ -68,7 +68,7 @@ public class HttpRequesterTest {
     void testFindByKeywordsNotCached() throws IOException, InterruptedException {
         String keywords = "raffaello treat";
         when(cache.getByQuery(keywords)).thenReturn(null);
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         doNothing().when(cache).cache(any());
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
         when(httpResponse.statusCode()).thenReturn(200);
@@ -82,22 +82,22 @@ public class HttpRequesterTest {
     void testFindByKeywordsWhenIOExceptionThrownLogs() throws IOException, InterruptedException {
         String keywords = "raffaello treat";
         when(cache.getByQuery(keywords)).thenReturn(null);
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         doNothing().when(cache).cache(any());
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(IOException.class);
         requester.findByKeywords(keywords);
-        verify(logger).log(any(IOException.class));
+        verify(logger).logException(any(IOException.class));
     }
 
     @Test
     void testFindByKeywordsWhenInterruptedExceptionThrownLogs() throws IOException, InterruptedException {
         String keywords = "raffaello treat";
         when(cache.getByQuery(keywords)).thenReturn(null);
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         doNothing().when(cache).cache(any());
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(
             InterruptedException.class);
         requester.findByKeywords(keywords);
-        verify(logger).log(any(InterruptedException.class));
+        verify(logger).logException(any(InterruptedException.class));
     }
 }

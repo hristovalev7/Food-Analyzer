@@ -51,7 +51,7 @@ public class Cache {
         try (BufferedReader queryReader = Files.newBufferedReader(queryFile)) {
             foods = gson.fromJson(queryReader, LIST_TYPE);
         } catch (IOException | JsonParseException e) {
-            logger.log(e);
+            logger.logException(e);
             return null;
         }
 
@@ -68,7 +68,7 @@ public class Cache {
         try (BufferedReader bufferedReader = Files.newBufferedReader(foodFile)) {
             food = gson.fromJson(bufferedReader, Food.class);
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
             return null;
         }
 
@@ -112,7 +112,7 @@ public class Cache {
         try (BufferedWriter queryWriter = Files.newBufferedWriter(queryFile)) {
             queryWriter.write(gson.toJson(foods) + System.lineSeparator());
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
         }
     }
 
@@ -131,7 +131,7 @@ public class Cache {
             idWriter.write(food.fdcId() + System.lineSeparator());
 
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
         }
     }
 
@@ -152,7 +152,7 @@ public class Cache {
             Files.createDirectories(QUERIES_DIRECTORY);
             createIdsFile();
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
             throw new UncheckedIOException("Couldn't create the cache directory", e);
         }
     }
@@ -164,9 +164,9 @@ public class Cache {
     }
 
     private void loadCache() {
-        logger.log("Loading cache...");
+        logger.logMessage("Loading cache...");
         if (Files.notExists(CACHE_DIRECTORY)) {
-            logger.log("The cache directory does not exist");
+            logger.logMessage("The cache directory does not exist");
             return;
         }
         loadBarcodes();
@@ -175,15 +175,15 @@ public class Cache {
 
     private void loadBarcodes() {
         if (Files.notExists(BARCODE_DIRECTORY)) {
-            logger.log("Barcode directory does not exist");
+            logger.logMessage("Barcode directory does not exist");
             return;
         }
 
         try {
             readBarcodes();
-            logger.log("Loaded barcodes");
+            logger.logMessage("Loaded barcodes");
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
             throw new CorruptedCacheException("Failed to load cache barcodes", e);
         }
     }
@@ -206,21 +206,21 @@ public class Cache {
         try {
             barcodes.put(fileName, Integer.parseInt(line));
         } catch (NumberFormatException e) {
-            logger.log("Couldn't parse barcode: " + line);
+            logger.logMessage("Couldn't parse barcode: " + line);
         }
     }
 
     private void loadIds() {
         if (Files.notExists(IDS_FILE)) {
-            logger.log("ids.txt does not exist");
+            logger.logMessage("ids.txt does not exist");
             return;
         }
 
         try {
             readIds();
-            logger.log("Loaded ids");
+            logger.logMessage("Loaded ids");
         } catch (IOException | NumberFormatException e) {
-            logger.log(e);
+            logger.logException(e);
             throw new CorruptedCacheException("Failed to load cache ids", e);
         }
     }

@@ -31,7 +31,7 @@ public class RequestParser {
             request = strippedInput.substring(0, firstSpace);
             arguments = strippedInput.substring(firstSpace + 1);
         } catch (IndexOutOfBoundsException e) {
-            logger.log(e);
+            logger.logException(e);
             return new InvalidRequest();
         }
 

@@ -1,94 +1,70 @@
 package bg.sofia.uni.fmi.mjt.server.logger;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.PrintStream;
+import java.io.Writer;
 import java.time.LocalDateTime;
 
 public class Logger {
-    private static final Path LOG_DIRECTORY = Path.of("logs");
-    private static final String SUFFIX = ".log";
+    private static final String WRITE_ERROR_MESSAGE = "There was an error writing to the log file";
+    private final Writer logFile;
+    private final PrintStream console;
 
-    private final Path logPath;
-    private BufferedWriter writer;
-
-    public Logger() {
-        String fileName = LocalDateTime.now().toString().replaceAll(":", "-");
-        this.logPath = Path.of(LOG_DIRECTORY.toString(), fileName + SUFFIX);
-        try {
-            open(logPath);
-        } catch (IOException e) {
-            System.out.println("There was an error opening the log file: " + logPath);
-            this.writer = null;
-        }
+    public Logger(Writer logFile, PrintStream console) {
+        this.logFile = logFile;
+        this.console = console;
     }
 
-    private void open(Path path) throws IOException {
-        if (Files.exists(path)) {
-            throw new IOException("Logging file already exists: " + path);
-        }
-        Files.createDirectories(path.getParent());
-        this.writer = Files.newBufferedWriter(logPath, StandardCharsets.UTF_8);
-    }
-
-    public void log(String message, Throwable throwable) {
-        System.out.println(message);
-        System.out.println(throwable.getMessage());
-        log(throwable);
-    }
-
-    public void log(String message) {
-        if (writer == null) {
+    public void logMessage(String message) {
+        console.println(message);
+        if (logFile == null) {
             return;
         }
-        System.out.println(message);
         write(message);
     }
 
     private synchronized void write(String message) {
         try {
-            writer.write(LocalDateTime.now() + ": " + message + System.lineSeparator());
-            writer.flush();
+            logFile.write(LocalDateTime.now() + ": " + message + System.lineSeparator());
+            logFile.flush();
         } catch (IOException e) {
-            System.out.println("There was an error writing to the log file: " + logPath);
+            console.println(WRITE_ERROR_MESSAGE);
         }
     }
 
-    public void log(Throwable throwable) {
-        if (writer == null) {
+    public void logException(Throwable throwable) {
+        console.println(throwable.getMessage());
+        if (logFile == null) {
             return;
         }
-        System.out.println(throwable.getMessage());
         write(throwable);
     }
 
     private synchronized void write(Throwable throwable) {
         try {
-            writer.write(LocalDateTime.now() + ": " + throwable.getMessage() + System.lineSeparator());
+            logFile.write(LocalDateTime.now() + ": " + throwable.getMessage() + System.lineSeparator());
             writeStackTrace(throwable);
-            writer.flush();
+            logFile.flush();
         } catch (IOException e) {
-            System.out.println("There was an error writing the log file: " + logPath);
+            console.println(WRITE_ERROR_MESSAGE);
         }
     }
 
     private void writeStackTrace(Throwable throwable) throws IOException {
         for (StackTraceElement stackTraceElement : throwable.getStackTrace()) {
-            writer.write(stackTraceElement.toString() + System.lineSeparator());
+            logFile.write(stackTraceElement.toString() + System.lineSeparator());
         }
     }
 
     public void close() {
-        if (writer == null) {
+        if (logFile == null) {
             return;
         }
 
         try {
-            writer.close();
+            logFile.close();
         } catch (IOException e) {
-            System.out.println("There was an error closing the log file: " + logPath + ": " + e.getMessage());
+            console.println("There was an error closing the log file" + e.getMessage());
         }
     }
 }

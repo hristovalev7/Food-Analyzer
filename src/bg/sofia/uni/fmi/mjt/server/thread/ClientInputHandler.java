@@ -33,12 +33,12 @@ public class ClientInputHandler extends Thread {
         String clientInput = readFromBuffer();
 
         RequestParser requestParser = new RequestParser(requester, logger);
-        logger.log("Client " + this.getName() + " executed request: " + clientInput);
+        logger.logMessage("Client " + this.getName() + " executed request: " + clientInput);
         Request request = requestParser.parse(clientInput);
         String result = request.request();
 
         writeToBuffer(result);
-        logger.log("Client " + this.getName() + " received a response");
+        logger.logMessage("Client " + this.getName() + " received a response");
         selectionKey.interestOps(SelectionKey.OP_WRITE);
         selector.wakeup();
     }
@@ -58,7 +58,7 @@ public class ClientInputHandler extends Thread {
             buffer.put(result.getBytes());
             buffer.put(System.lineSeparator().getBytes());
         } catch (BufferOverflowException e) {
-            logger.log(e);
+            logger.logException(e);
             handleOverflow();
         }
         buffer.flip();

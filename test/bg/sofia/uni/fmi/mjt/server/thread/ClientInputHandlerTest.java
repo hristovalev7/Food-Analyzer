@@ -42,7 +42,7 @@ public class ClientInputHandlerTest {
     void testBufferOverflow() {
         setUp(36);
         buffer.put("get-food water".getBytes());
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         when(requester.findByKeywords(anyString())).thenReturn(List.of(FOOD, FOOD));
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
@@ -58,7 +58,7 @@ public class ClientInputHandlerTest {
     void testClientInputGetFood() {
         setUp(1024);
         buffer.put("get-food water".getBytes());
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         when(requester.findByKeywords(anyString())).thenReturn(List.of(FOOD));
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
@@ -74,7 +74,7 @@ public class ClientInputHandlerTest {
     void testClientInputGetFoodByBarcode() {
         setUp(1024);
         buffer.put("get-food-by-barcode 1234".getBytes());
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         when(requester.findByBarcode(anyString())).thenReturn(FOOD);
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
@@ -90,7 +90,7 @@ public class ClientInputHandlerTest {
     void testClientInputGetFoodByNonExistingBarcode() {
         setUp(1024);
         buffer.put("get-food-by-barcode 1234".getBytes());
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         when(requester.findByBarcode(anyString())).thenReturn(null);
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
@@ -106,7 +106,7 @@ public class ClientInputHandlerTest {
     void testClientInputGetFoodReport() {
         setUp(1024);
         buffer.put("get-food-report 1234".getBytes());
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         when(requester.findById(anyInt())).thenReturn(FOOD);
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
@@ -122,7 +122,7 @@ public class ClientInputHandlerTest {
     void testClientInputGetFoodReportNonExistingId() {
         setUp(1024);
         buffer.put("get-food-report 1234".getBytes());
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         when(requester.findById(anyInt())).thenReturn(null);
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);

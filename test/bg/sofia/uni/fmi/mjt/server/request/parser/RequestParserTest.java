@@ -22,7 +22,7 @@ public class RequestParserTest {
 
     @Test
     void testInvalidRequestNoArg() {
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         Request actual = requestParser.parse("invalidcommand");
         assertInstanceOf(InvalidRequest.class, actual,
             "When the user request doesnt match any of the expected ones InvalidRequest should be returned");
@@ -30,7 +30,7 @@ public class RequestParserTest {
 
     @Test
     void testInvalidRequestWithArg() {
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         Request actual = requestParser.parse("invalidcommand arg");
         assertInstanceOf(InvalidRequest.class, actual,
             "When the user request doesnt match any of the expected ones InvalidRequest should be returned");
@@ -38,14 +38,14 @@ public class RequestParserTest {
 
     @Test
     void testGetFoodRequest() {
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         Request actual = requestParser.parse("get-food food");
         assertInstanceOf(GetFood.class, actual, "When the request is get-food GetFood should be returned");
     }
 
     @Test
     void testGetFoodReportRequest() {
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         Request actual = requestParser.parse("get-food-report 3832");
         assertInstanceOf(GetFoodReport.class, actual,
             "When the request is get-food-report GetFoodReport should be returned");
@@ -53,7 +53,7 @@ public class RequestParserTest {
 
     @Test
     void testGetFoodReportRequestInvalidId() {
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         Request actual = requestParser.parse("get-food-report invalidid");
         assertInstanceOf(InvalidRequest.class, actual,
             "When the id provided cannot be parsed, InvalidRequest should be returned");
@@ -61,7 +61,7 @@ public class RequestParserTest {
 
     @Test
     void testGetFoodByBarcodeRequest() {
-        doNothing().when(logger).log(anyString());
+        doNothing().when(logger).logMessage(anyString());
         Request actual = requestParser.parse("get-food-by-barcode 923883");
         assertInstanceOf(GetFoodByBarcode.class, actual,
             "When the request is get-food-by-barcode GetFoodByBarcode should be returned");

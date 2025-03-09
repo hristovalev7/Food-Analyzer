@@ -3,7 +3,7 @@ package bg.sofia.uni.fmi.mjt.api.request;
 import bg.sofia.uni.fmi.mjt.api.parameter.ApiKey;
 import bg.sofia.uni.fmi.mjt.api.response.Food;
 import bg.sofia.uni.fmi.mjt.api.response.Nutrient;
-import bg.sofia.uni.fmi.mjt.api.response.Response;
+import bg.sofia.uni.fmi.mjt.api.response.APIResponse;
 import bg.sofia.uni.fmi.mjt.json.NutrientDeserializer;
 import bg.sofia.uni.fmi.mjt.server.cache.Cache;
 import bg.sofia.uni.fmi.mjt.server.logger.Logger;
@@ -90,14 +90,14 @@ public class HttpRequester {
             .setPageSize(MAX_PAGE_SIZE)
             .build();
 
-        Response response = request(parameters);
+        APIResponse response = request(parameters);
         return response.foods();
     }
 
-    private Response request(RequestParameters parameters) {
+    private APIResponse request(RequestParameters parameters) {
         URI uri = URI.create(KEYWORDS_URL + Query.from(apiKey, parameters.getParameters()));
         String httpResponse = sendRequest(uri);
-        return gson.fromJson(httpResponse, Response.class);
+        return gson.fromJson(httpResponse, APIResponse.class);
     }
 
     private String sendRequest(URI uri) {
@@ -107,11 +107,11 @@ public class HttpRequester {
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (IOException | InterruptedException e) {
-            logger.log(e);
+            logger.logException(e);
             return EMPTY_RESPONSE;
         }
 
-        logger.log("Received a response with code: " + response.statusCode());
+        logger.logMessage("Received a response with code: " + response.statusCode());
         return response.body();
     }
 }

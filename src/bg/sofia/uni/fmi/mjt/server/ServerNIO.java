@@ -8,6 +8,7 @@ import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import bg.sofia.uni.fmi.mjt.server.thread.ClientInputHandler;
 import bg.sofia.uni.fmi.mjt.server.thread.ServerInputHandler;
 
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
@@ -17,6 +18,10 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
 import java.nio.channels.SocketChannel;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.Iterator;
 import java.util.Scanner;
 import java.util.Set;
@@ -24,6 +29,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ServerNIO {
+    private static final Path LOG_DIRECTORY = Path.of("logs");
+    private static final String SUFFIX = ".log";
     private static final int SERVER_PORT = 7777;
     private static final String SERVER_HOST = "localhost";
     private static final int BUFFER_SIZE = 4096000;
@@ -38,10 +45,31 @@ public class ServerNIO {
     public ServerNIO() {
         running = false;
         selector = null;
-        logger = new Logger();
+        BufferedWriter logFile = openLogger();
+        logger = new Logger(logFile, System.out);
         inputExecutor = Executors.newSingleThreadExecutor();
         requestExecutor = Executors.newCachedThreadPool();
         requester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), new Cache(logger), logger);
+    }
+
+    private static BufferedWriter openLogger() {
+        BufferedWriter logFile = null;
+        String fileName = LocalDateTime.now().toString().replaceAll(":", "-");
+        Path logPath = Path.of(LOG_DIRECTORY.toString(), fileName + SUFFIX);
+        try {
+            logFile = open(logPath);
+        } catch (IOException e) {
+            System.out.println("There was an error opening the log file: " + logPath);
+        }
+        return logFile;
+    }
+
+    private static BufferedWriter open(Path path) throws IOException {
+        if (Files.exists(path)) {
+            return null;
+        }
+        Files.createDirectories(path.getParent());
+        return Files.newBufferedWriter(path, StandardCharsets.UTF_8);
     }
 
     private String getApiKey() {
@@ -57,7 +85,7 @@ public class ServerNIO {
     }
 
     public void stop() {
-        logger.log("Stopping the server");
+        logger.logMessage("Stopping the server");
         this.running = false;
         selector.wakeup();
     }
@@ -66,7 +94,7 @@ public class ServerNIO {
         running = true;
         Scanner scanner = new Scanner(System.in);
         inputExecutor.execute(new ServerInputHandler(this, scanner));
-        logger.log("Server started on port " + SERVER_PORT);
+        logger.logMessage("Server started on port " + SERVER_PORT);
 
         try (ServerSocketChannel serverSocketChannel = ServerSocketChannel.open(); scanner) {
             serverSocketChannel.bind(new InetSocketAddress(SERVER_HOST, SERVER_PORT));
@@ -80,7 +108,8 @@ public class ServerNIO {
             }
         } catch (IOException e) {
             String message = "There was a problem starting the server";
-            logger.log(message, e);
+            logger.logMessage(message);
+            logger.logException(e);
             throw new UncheckedIOException("There was a problem starting the server", e);
         } finally {
             cleanup();
@@ -125,9 +154,9 @@ public class ServerNIO {
             acceptedChannel.register(selector, SelectionKey.OP_READ);
             acceptedChannel.keyFor(selector).attach(channelBuffer);
 
-            logger.log("Accepted connection from " + acceptedChannel.getRemoteAddress());
+            logger.logMessage("Accepted connection from " + acceptedChannel.getRemoteAddress());
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
         }
     }
 
@@ -142,10 +171,10 @@ public class ServerNIO {
             thread.setName(socketChannel.getRemoteAddress().toString());
             requestExecutor.execute(thread);
         } catch (ClientDisconnectedException e) {
-            logger.log(e.getMessage());
+            logger.logMessage(e.getMessage());
             closeChannel(key);
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
             closeChannel(key);
         }
     }
@@ -165,7 +194,7 @@ public class ServerNIO {
             writeToChannel(socketChannel, channelBuffer);
             key.interestOps(SelectionKey.OP_READ);
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
             closeChannel(key);
         }
     }
@@ -195,18 +224,18 @@ public class ServerNIO {
     private void closeChannel(SelectionKey key) {
         try {
             key.channel().close();
-            logger.log("Channel closed");
+            logger.logMessage("Channel closed");
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
         }
     }
 
     private void closeSelector() {
         try {
-            logger.log("Selector closed");
+            logger.logMessage("Selector closed");
             selector.close();
         } catch (IOException e) {
-            logger.log(e);
+            logger.logException(e);
         }
     }
 }
