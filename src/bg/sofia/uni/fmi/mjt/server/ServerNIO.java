@@ -4,9 +4,12 @@ import bg.sofia.uni.fmi.mjt.api.request.HttpRequester;
 import bg.sofia.uni.fmi.mjt.exception.ApiKeyNotFoundException;
 import bg.sofia.uni.fmi.mjt.exception.ClientDisconnectedException;
 import bg.sofia.uni.fmi.mjt.server.cache.Cache;
+import bg.sofia.uni.fmi.mjt.server.cache.FileCache;
+import bg.sofia.uni.fmi.mjt.server.cache.MemoryCache;
 import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import bg.sofia.uni.fmi.mjt.server.thread.ClientInputHandler;
 import bg.sofia.uni.fmi.mjt.server.thread.ServerInputHandler;
+import com.google.gson.Gson;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -22,7 +25,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -49,7 +55,7 @@ public class ServerNIO {
         logger = new Logger(logFile, System.out);
         inputExecutor = Executors.newSingleThreadExecutor();
         requestExecutor = Executors.newCachedThreadPool();
-        requester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), new Cache(logger), logger);
+        requester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), createCache(logger), logger);
     }
 
     private static BufferedWriter openLogger() {
@@ -62,6 +68,16 @@ public class ServerNIO {
             System.out.println("There was an error opening the log file: " + logPath);
         }
         return logFile;
+    }
+
+    private static Cache createCache(Logger logger) {
+        FileCache fileCache = new FileCache(logger, new Gson());
+        Map<String, Integer> barcodes = new HashMap<>();
+        Set<Integer> ids = new HashSet<>();
+        MemoryCache memoryCache = new MemoryCache(logger, barcodes, ids);
+        Cache cache = new Cache(memoryCache, fileCache);
+        cache.setUp();
+        return cache;
     }
 
     private static BufferedWriter open(Path path) throws IOException {

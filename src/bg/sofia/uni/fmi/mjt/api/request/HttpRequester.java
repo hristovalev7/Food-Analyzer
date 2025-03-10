@@ -61,7 +61,7 @@ public class HttpRequester {
         }
 
         Food result = requestById(id);
-        cache.cache(result);
+        cache.cacheFood(result);
         return result;
     }
 
@@ -79,7 +79,7 @@ public class HttpRequester {
 
         List<String> keywords = Arrays.stream(query.split(" ")).toList();
         List<Food> result = requestByKeywords(keywords);
-        cache.cache(query, result);
+        cache.cacheQuery(query, result);
         return result;
     }
 

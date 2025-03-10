@@ -38,7 +38,7 @@ public class HttpRequesterTest {
         int id = 1;
         when(cache.getById(id)).thenReturn(null);
         doNothing().when(logger).logMessage(anyString());
-        doNothing().when(cache).cache(any());
+        doNothing().when(cache).cacheFood(any());
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
         when(httpResponse.statusCode()).thenReturn(200);
         when(httpResponse.body()).thenReturn(FOOD_RESPONSE);
@@ -69,7 +69,7 @@ public class HttpRequesterTest {
         String keywords = "raffaello treat";
         when(cache.getByQuery(keywords)).thenReturn(null);
         doNothing().when(logger).logMessage(anyString());
-        doNothing().when(cache).cache(any());
+        doNothing().when(cache).cacheFood(any());
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(httpResponse);
         when(httpResponse.statusCode()).thenReturn(200);
         when(httpResponse.body()).thenReturn(RESPONSE);
@@ -83,7 +83,7 @@ public class HttpRequesterTest {
         String keywords = "raffaello treat";
         when(cache.getByQuery(keywords)).thenReturn(null);
         doNothing().when(logger).logMessage(anyString());
-        doNothing().when(cache).cache(any());
+        doNothing().when(cache).cacheFood(any());
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(IOException.class);
         requester.findByKeywords(keywords);
         verify(logger).logException(any(IOException.class));
@@ -94,7 +94,7 @@ public class HttpRequesterTest {
         String keywords = "raffaello treat";
         when(cache.getByQuery(keywords)).thenReturn(null);
         doNothing().when(logger).logMessage(anyString());
-        doNothing().when(cache).cache(any());
+        doNothing().when(cache).cacheFood(any());
         when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenThrow(
             InterruptedException.class);
         requester.findByKeywords(keywords);
