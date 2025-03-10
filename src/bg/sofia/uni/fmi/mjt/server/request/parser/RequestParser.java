@@ -48,6 +48,7 @@ public class RequestParser {
         try {
             id = Integer.parseInt(arguments);
         } catch (NumberFormatException e) {
+            logger.logException(e);
             return new InvalidRequest();
         }
         return new GetFoodReport(id, requester);
