@@ -22,11 +22,11 @@ public class GetFoodByBarcode implements Request {
     }
 
     private String handleResponse(Food food) {
-        Gson gson = new Gson();
         if (food == null) {
-            InvalidRequest request = new InvalidRequest();
-            return request.request();
+            InvalidRequest invalidRequest = new InvalidRequest();
+            return invalidRequest.request();
         }
+        Gson gson = new Gson();
         return gson.toJson(List.of(food));
     }
 }

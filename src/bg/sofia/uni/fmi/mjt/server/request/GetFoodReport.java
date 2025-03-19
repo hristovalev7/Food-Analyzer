@@ -22,11 +22,11 @@ public class GetFoodReport implements Request {
     }
 
     private String handleResponse(Food food) {
-        Gson gson = new Gson();
         if (food == null || food.isBlank()) {
             InvalidRequest request = new InvalidRequest();
             return request.request();
         }
+        Gson gson = new Gson();
         return gson.toJson(List.of(food));
     }
 }
