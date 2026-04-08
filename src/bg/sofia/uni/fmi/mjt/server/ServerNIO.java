@@ -39,12 +39,13 @@ public class ServerNIO {
     private static final String SUFFIX = ".log";
     private static final int SERVER_PORT = 7777;
     private static final String SERVER_HOST = "localhost";
-    private static final int BUFFER_SIZE = 4096000;
+    private static final int BUFFER_SIZE = 4096000; //TODO: BUFFER_SIZE is too big
+    private static final int WORKER_POOL_SIZE = 100;
 
     private boolean running;
     private Selector selector;
     private final Logger logger;
-    private final ExecutorService inputExecutor;
+    private final ExecutorService consoleInputExecutor;
     private final ExecutorService requestExecutor;
     private final HttpRequester requester;
 
@@ -53,8 +54,8 @@ public class ServerNIO {
         selector = null;
         BufferedWriter logFile = openLogger();
         logger = new Logger(logFile, System.out);
-        inputExecutor = Executors.newSingleThreadExecutor();
-        requestExecutor = Executors.newCachedThreadPool();
+        consoleInputExecutor = Executors.newSingleThreadExecutor();
+        requestExecutor = Executors.newFixedThreadPool(WORKER_POOL_SIZE);
         requester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), createCache(logger), logger);
     }
 
@@ -109,7 +110,7 @@ public class ServerNIO {
     public void start() {
         running = true;
         Scanner scanner = new Scanner(System.in);
-        inputExecutor.execute(new ServerInputHandler(this, scanner));
+        consoleInputExecutor.execute(new ServerInputHandler(this, scanner));
         logger.logMessage("Server started on port " + SERVER_PORT);
 
         try (ServerSocketChannel serverSocketChannel = ServerSocketChannel.open(); scanner) {
@@ -179,6 +180,10 @@ public class ServerNIO {
     private void handleReadable(SelectionKey key) {
         SocketChannel socketChannel = (SocketChannel) key.channel();
         ByteBuffer channelBuffer = (ByteBuffer) key.attachment();
+        //TODO: Partial commands aren't handled
+        // e.g "get-f" and then "ood\n" will result in two failed commands
+        // check for "\n" and parse everything up to "\n"
+        // repeat until no "\n" are present
         channelBuffer.clear();
 
         try {
@@ -223,7 +228,7 @@ public class ServerNIO {
     }
 
     private void cleanup() {
-        inputExecutor.shutdown();
+        consoleInputExecutor.shutdown();
         requestExecutor.shutdown();
         closeChannels();
         closeSelector();
