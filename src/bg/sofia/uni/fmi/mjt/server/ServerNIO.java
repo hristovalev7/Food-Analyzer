@@ -7,7 +7,7 @@ import bg.sofia.uni.fmi.mjt.server.cache.Cache;
 import bg.sofia.uni.fmi.mjt.server.cache.FileCache;
 import bg.sofia.uni.fmi.mjt.server.cache.MemoryCache;
 import bg.sofia.uni.fmi.mjt.server.logger.Logger;
-import bg.sofia.uni.fmi.mjt.server.thread.ClientInputHandler;
+import bg.sofia.uni.fmi.mjt.server.thread.ClientRequestHandler;
 import bg.sofia.uni.fmi.mjt.server.thread.ServerInputHandler;
 import com.google.gson.Gson;
 
@@ -188,7 +188,7 @@ public class ServerNIO {
 
         try {
             readFromChannel(socketChannel, channelBuffer);
-            Thread thread = new ClientInputHandler(selector, key, requester, logger);
+            Thread thread = new ClientRequestHandler(selector, key, requester, logger);
             thread.setName(socketChannel.getRemoteAddress().toString());
             requestExecutor.execute(thread);
         } catch (ClientDisconnectedException e) {

@@ -18,13 +18,13 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
-public class ClientInputHandlerTest {
+public class ClientRequestHandlerTest {
     private final Selector selector = Mockito.mock();
     private final SelectionKey selectionKey = Mockito.mock();
     private final HttpRequester requester = Mockito.mock();
     private final Logger logger = Mockito.mock();
     private ByteBuffer buffer;
-    private ClientInputHandler clientInputHandler;
+    private ClientRequestHandler clientRequestHandler;
 
     private static final Food FOOD = new Food("WATER", 1, "1234567890", "WATER", List.of());
     private static final String EMPTY_RESPONSE = "[]";
@@ -35,7 +35,7 @@ public class ClientInputHandlerTest {
     void setUp(int size) {
         buffer = ByteBuffer.allocate(size);
         when(selectionKey.attachment()).thenReturn(buffer);
-        clientInputHandler = new ClientInputHandler(selector, selectionKey, requester, logger);
+        clientRequestHandler = new ClientRequestHandler(selector, selectionKey, requester, logger);
     }
 
     @Test
@@ -46,7 +46,7 @@ public class ClientInputHandlerTest {
         when(requester.findByKeywords(anyString())).thenReturn(List.of(FOOD, FOOD));
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
-        clientInputHandler.run();
+        clientRequestHandler.run();
         byte[] bytes = new byte[buffer.remaining()];
         buffer.get(bytes);
         String response = new String(bytes, StandardCharsets.UTF_8);
@@ -62,7 +62,7 @@ public class ClientInputHandlerTest {
         when(requester.findByKeywords(anyString())).thenReturn(List.of(FOOD));
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
-        clientInputHandler.run();
+        clientRequestHandler.run();
         byte[] bytes = new byte[buffer.remaining()];
         buffer.get(bytes);
         String response = new String(bytes, StandardCharsets.UTF_8);
@@ -78,7 +78,7 @@ public class ClientInputHandlerTest {
         when(requester.findByBarcode(anyString())).thenReturn(FOOD);
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
-        clientInputHandler.run();
+        clientRequestHandler.run();
         byte[] bytes = new byte[buffer.remaining()];
         buffer.get(bytes);
         String response = new String(bytes, StandardCharsets.UTF_8);
@@ -94,7 +94,7 @@ public class ClientInputHandlerTest {
         when(requester.findByBarcode(anyString())).thenReturn(null);
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
-        clientInputHandler.run();
+        clientRequestHandler.run();
         byte[] bytes = new byte[buffer.remaining()];
         buffer.get(bytes);
         String response = new String(bytes, StandardCharsets.UTF_8);
@@ -110,7 +110,7 @@ public class ClientInputHandlerTest {
         when(requester.findById(anyInt())).thenReturn(FOOD);
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
-        clientInputHandler.run();
+        clientRequestHandler.run();
         byte[] bytes = new byte[buffer.remaining()];
         buffer.get(bytes);
         String response = new String(bytes, StandardCharsets.UTF_8);
@@ -126,7 +126,7 @@ public class ClientInputHandlerTest {
         when(requester.findById(anyInt())).thenReturn(null);
         when(selectionKey.interestOps(SelectionKey.OP_WRITE)).thenReturn(null);
         when(selector.wakeup()).thenReturn(null);
-        clientInputHandler.run();
+        clientRequestHandler.run();
         byte[] bytes = new byte[buffer.remaining()];
         buffer.get(bytes);
         String response = new String(bytes, StandardCharsets.UTF_8);

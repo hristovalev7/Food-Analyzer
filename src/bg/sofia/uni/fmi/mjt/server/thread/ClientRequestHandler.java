@@ -12,7 +12,7 @@ import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.charset.StandardCharsets;
 
-public class ClientInputHandler extends Thread {
+public class ClientRequestHandler extends Thread {
     private static final String ILLEGAL_CHARACTERS = "[^a-zA-Z0-9\\s-]";
     private final Selector selector;
     private final SelectionKey selectionKey;
@@ -20,7 +20,7 @@ public class ClientInputHandler extends Thread {
     private final ByteBuffer buffer;
     private final Logger logger;
 
-    public ClientInputHandler(Selector selector, SelectionKey selectionKey, HttpRequester requester, Logger logger) {
+    public ClientRequestHandler(Selector selector, SelectionKey selectionKey, HttpRequester requester, Logger logger) {
         this.selector = selector;
         this.selectionKey = selectionKey;
         this.requester = requester;
