@@ -16,14 +16,15 @@ import java.util.concurrent.ExecutorService;
 
 public class IOWorker implements Runnable {
     private static final int BUFFER_SIZE = 8192;
+    private static final char DELIMITER = '\0';
 
-    private final ExecutorService requestWorkerExecutor;
+    private final ExecutorService requestWorkerPool;
     private final Selector selector;
     private final Queue<SocketChannel> newConnections;
     private volatile boolean isRunning;
 
-    public IOWorker(ExecutorService requestWorkerExecutor) throws IOException {
-        this.requestWorkerExecutor = requestWorkerExecutor;
+    public IOWorker(ExecutorService requestWorkerPool) throws IOException {
+        this.requestWorkerPool = requestWorkerPool;
         this.selector = Selector.open();
         this.newConnections = new ConcurrentLinkedQueue<>();
         this.isRunning = false;
@@ -92,16 +93,44 @@ public class IOWorker implements Runnable {
         ByteBuffer buffer = (ByteBuffer) clientKey.attachment();
         SocketChannel client = (SocketChannel) clientKey.channel();
 
+        if (shouldSkip(clientKey, client, buffer)) {
+            return;
+        }
+
+        buffer.flip();
+        int delimiterIndex = readFromBuffer(buffer);
+
+        if (delimiterIndex == -1) {
+            buffer.compact();
+        } else {
+            byte[] bytes = new byte[delimiterIndex];
+            buffer.get(bytes);
+            String clientInput = new String(bytes);
+            buffer.clear();
+            ClientRequestWorker requestWorker = new ClientRequestWorker(clientInput);
+            requestWorkerPool.execute(requestWorker);
+        }
+    }
+
+    private boolean shouldSkip(SelectionKey clientKey, SocketChannel client, ByteBuffer buffer) throws IOException {
         int bytesRead = client.read(buffer);
         if (bytesRead == -1) {
             client.close();
             clientKey.cancel();
-            return;
+            return true;
         }
-        //if client sends a message that is too big channel.close(), key.cancel(), return
-        if (bytesRead == 0) {
-            return;
+        return bytesRead == 0;
+    }
+
+    private int readFromBuffer(ByteBuffer buffer) {
+        int delimiterIndex = -1;
+        for (int i = buffer.position(); i < buffer.limit(); i++) {
+            if (buffer.get(i) == DELIMITER) {
+                delimiterIndex = i;
+            }
         }
+
+        return delimiterIndex;
     }
 
     private void handleWriteable(SelectionKey clientKey) {
