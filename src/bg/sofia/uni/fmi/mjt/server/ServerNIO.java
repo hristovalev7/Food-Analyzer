@@ -1,5 +1,5 @@
 package bg.sofia.uni.fmi.mjt.server;
-
+/*
 import bg.sofia.uni.fmi.mjt.api.request.HttpRequester;
 import bg.sofia.uni.fmi.mjt.exception.ApiKeyNotFoundException;
 import bg.sofia.uni.fmi.mjt.exception.ClientDisconnectedException;
@@ -260,3 +260,4 @@ public class ServerNIO {
         }
     }
 }
+*/

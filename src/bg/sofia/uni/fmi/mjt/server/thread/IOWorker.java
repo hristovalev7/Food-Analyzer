@@ -1,5 +1,7 @@
 package bg.sofia.uni.fmi.mjt.server.thread;
 
+import bg.sofia.uni.fmi.mjt.server.repository.FoodRepository;
+import bg.sofia.uni.fmi.mjt.server.request.response.PendingResponse;
 import bg.sofia.uni.fmi.mjt.util.NioUtils;
 
 import java.io.IOException;
@@ -18,15 +20,19 @@ public class IOWorker implements Runnable {
     private static final int BUFFER_SIZE = 8192;
     private static final char DELIMITER = '\0';
 
+    private final FoodRepository foodRepository;
     private final ExecutorService requestWorkerPool;
     private final Selector selector;
     private final Queue<SocketChannel> newConnections;
+    private final Queue<PendingResponse> pendingResponses;
     private volatile boolean isRunning;
 
-    public IOWorker(ExecutorService requestWorkerPool) throws IOException {
+    public IOWorker(FoodRepository foodRepository, ExecutorService requestWorkerPool) throws IOException {
+        this.foodRepository = foodRepository;
         this.requestWorkerPool = requestWorkerPool;
         this.selector = Selector.open();
         this.newConnections = new ConcurrentLinkedQueue<>();
+        this.pendingResponses = new ConcurrentLinkedQueue<>();
         this.isRunning = false;
     }
 
@@ -35,11 +41,17 @@ public class IOWorker implements Runnable {
         selector.wakeup();
     }
 
+    public void addResponse(SelectionKey key, String response) {
+        pendingResponses.add(PendingResponse.of(key, response));
+        selector.wakeup();
+    }
+
     @Override
     public void run() {
         isRunning = true;
         while (isRunning) {
-            registerNewConnections();
+            drainNewConnections();
+            drainPendingResponses();
             try {
                 iterateChannels();
             } catch (IOException e) {
@@ -51,17 +63,31 @@ public class IOWorker implements Runnable {
         NioUtils.closeSelector(selector);
     }
 
-    private void registerNewConnections() {
+    private void drainNewConnections() {
         SocketChannel channel;
         while (!newConnections.isEmpty()) {
             channel = newConnections.poll();
             try {
                 SelectionKey key = channel.register(selector, SelectionKey.OP_READ);
                 ByteBuffer buffer = ByteBuffer.allocate(BUFFER_SIZE);
-                key.attach(buffer);
+                Attachment attachment = new Attachment(buffer, null);
+                key.attach(attachment);
             } catch (ClosedChannelException e) {
                 throw new RuntimeException("Tried registering a closed channel in the IOWorker selector", e);
             }
+        }
+    }
+
+    private void drainPendingResponses() {
+        PendingResponse pendingResponse;
+        while (!pendingResponses.isEmpty()) {
+            pendingResponse = pendingResponses.poll();
+            String response = pendingResponse.response();
+            SelectionKey clientKey = pendingResponse.key();
+
+            Attachment attachment = (Attachment) clientKey.attachment();
+            attachment.setPendingResponse(response);
+            clientKey.interestOps(SelectionKey.OP_WRITE);
         }
     }
 
@@ -90,7 +116,8 @@ public class IOWorker implements Runnable {
     }
 
     private void handleReadable(SelectionKey clientKey) throws IOException {
-        ByteBuffer buffer = (ByteBuffer) clientKey.attachment();
+        Attachment attachment = (Attachment) clientKey.attachment();
+        ByteBuffer buffer = attachment.getBuffer();
         SocketChannel client = (SocketChannel) clientKey.channel();
 
         if (shouldSkip(clientKey, client, buffer)) {
@@ -107,7 +134,7 @@ public class IOWorker implements Runnable {
             buffer.get(bytes);
             String clientInput = new String(bytes);
             buffer.clear();
-            ClientRequestWorker requestWorker = new ClientRequestWorker(clientInput);
+            ClientRequestWorker requestWorker = new ClientRequestWorker(foodRepository, clientInput, clientKey, this);
             requestWorkerPool.execute(requestWorker);
         }
     }
@@ -133,8 +160,24 @@ public class IOWorker implements Runnable {
         return delimiterIndex;
     }
 
-    private void handleWriteable(SelectionKey clientKey) {
+    private void handleWriteable(SelectionKey clientKey) throws IOException {
+        SocketChannel clientChannel = (SocketChannel) clientKey.channel();
+        Attachment attachment = (Attachment) clientKey.attachment();
+        ByteBuffer buffer = attachment.getBuffer();
+        String response = attachment.getPendingResponse();
 
+        if (buffer.position() == 0) {
+            buffer.put(response.getBytes());
+            buffer.flip();
+        }
+        clientChannel.write(buffer);
+
+        if (buffer.hasRemaining()) {
+            buffer.compact();
+        } else {
+            buffer.clear();
+            clientKey.interestOps(SelectionKey.OP_READ);
+        }
     }
 
     public void stop() {
