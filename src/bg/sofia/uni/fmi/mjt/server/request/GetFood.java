@@ -8,14 +8,15 @@ import java.util.List;
 
 public class GetFood implements Request {
     private final String query;
+    private final Gson gson;
 
-    public GetFood(String query) {
+    public GetFood(String query, Gson gson) {
         this.query = query;
+        this.gson = gson;
     }
 
     @Override
     public String request(FoodRepository repository) {
-        Gson gson = new Gson();
         List<Food> foods = repository.findByKeywords(query);
         return gson.toJson(foods);
     }
