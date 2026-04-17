@@ -1,7 +1,6 @@
 package bg.sofia.uni.fmi.mjt.server.cache;
 
 import bg.sofia.uni.fmi.mjt.api.response.Food;
-import bg.sofia.uni.fmi.mjt.server.cache.entry.CacheEntry;
 import bg.sofia.uni.fmi.mjt.server.cache.storage.BarcodeStorage;
 import bg.sofia.uni.fmi.mjt.server.cache.storage.FoodStorage;
 import bg.sofia.uni.fmi.mjt.server.cache.storage.QueryStorage;
@@ -21,35 +20,46 @@ public class Cache {
     }
 
     public void setUp() {
-//        fileCache.createDirectories();
-//        fileCache.loadCache(memoryCache);
+        foodStorage.load();
+        queryStorage.load();
+        barcodeStorage.load();
     }
 
-    public synchronized Food getById(int id) {
-        Optional<CacheEntry<Food>> food = foodStorage.get(id);
-        if (food.isPresent() && !food.get().isExpired()) {
-            return food.get().value();
-        } else {
-            return null;
+    public void compact() {
+        foodStorage.compact();
+    }
+
+    public Optional<Food> getById(int id) {
+        return foodStorage.get(id);
+    }
+
+    public Optional<List<Food>> getByQuery(String query) {
+        Optional<List<Integer>> fdcIdList = queryStorage.get(query);
+        return fdcIdList.map(integers -> integers
+            .stream()
+            .map(foodStorage::get)
+            .flatMap(Optional::stream)
+            .toList());
+
+    }
+
+    public Optional<Food> getByBarcode(String barcode) {
+        return barcodeStorage.get(barcode)
+            .flatMap(foodStorage::get);
+    }
+
+    public void saveQuery(String query, List<Food> foodList) {
+        foodList.forEach(this::saveFood);
+        List<Integer> foodIds = foodList.stream()
+            .map(Food::fdcId)
+            .toList();
+        queryStorage.put(query, foodIds);
+    }
+
+    public void saveFood(Food food) {
+        foodStorage.put(food.fdcId(), food);
+        if (food.gtinUpc() != null) {
+            barcodeStorage.put(food.gtinUpc(), food.fdcId());
         }
-
-        if (!memoryCache.hasFoodWithID(id)) {
-            return null;
-        }
-        return fileCache.getFoodByID(id);
-    }
-
-    public synchronized List<Food> getByQuery(String query) {
-        return fileCache.getFoodByQuery(query);
-    }
-
-    public synchronized void cacheQuery(String query, List<Food> foods) {
-        memoryCache.save(foods);
-        fileCache.save(query, foods);
-    }
-
-    public synchronized void cacheFood(Food food) {
-        memoryCache.saveFood(food);
-        fileCache.saveFood(food);
     }
 }

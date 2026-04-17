@@ -81,7 +81,7 @@ public final class FoodStorage extends AbstractStorage<Integer, Food> {
         }
     }
 
-    public void refreshCache() {
+    public void compact() {
         lock.writeLock().lock();
         try {
             Path temporaryFile = Files.createTempFile("food", ".txt");
