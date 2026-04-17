@@ -2,22 +2,31 @@ package bg.sofia.uni.fmi.mjt.api.requester;
 
 import bg.sofia.uni.fmi.mjt.api.response.Food;
 import bg.sofia.uni.fmi.mjt.exception.RequesterException;
+import bg.sofia.uni.fmi.mjt.server.cache.Cache;
 
 import java.util.List;
 
 public class CacheRequester implements Requester {
-    //TODO: implement but fix cache first
+    private final Cache cache;
+
+    public CacheRequester(Cache cache) {
+        this.cache = cache;
+    }
+
     @Override
     public Food findById(int id) throws RequesterException {
-        return null;
+        return cache.getById(id)
+            .orElse(null);
     }
 
     @Override
     public List<Food> findByKeywords(String query) throws RequesterException {
-        return List.of();
+        return cache.getByQuery(query)
+            .orElse(null);
     }
 
     public Food findByBarcode(String barcode) throws RequesterException {
-        return null;
+        return cache.getByBarcode(barcode)
+            .orElse(null);
     }
 }

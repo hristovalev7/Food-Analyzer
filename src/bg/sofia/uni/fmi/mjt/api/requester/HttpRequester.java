@@ -5,11 +5,8 @@ import bg.sofia.uni.fmi.mjt.api.request.Query;
 import bg.sofia.uni.fmi.mjt.api.request.RequestParameters;
 import bg.sofia.uni.fmi.mjt.api.response.APIResponse;
 import bg.sofia.uni.fmi.mjt.api.response.Food;
-import bg.sofia.uni.fmi.mjt.api.response.Nutrient;
 import bg.sofia.uni.fmi.mjt.exception.RequesterException;
-import bg.sofia.uni.fmi.mjt.json.NutrientDeserializer;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 
 import java.io.IOException;
 import java.net.URI;
@@ -33,12 +30,10 @@ public class HttpRequester implements Requester {
     private final HttpClient httpClient;
     private final Gson gson;
 
-    public HttpRequester(String apiKey, HttpClient client) {
+    public HttpRequester(String apiKey, HttpClient client, Gson gson) {
         this.apiKey = ApiKey.from(apiKey);
         this.httpClient = client;
-        this.gson = new GsonBuilder()
-            .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
-            .create();
+        this.gson = gson;
     }
 
     @Override

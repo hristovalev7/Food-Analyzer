@@ -108,7 +108,7 @@ public class IOWorker implements Runnable {
                 handleWriteable(clientKey);
             } else {
                 System.out.println("The key " + clientKey + " shouldn't even be registered in this selector");
-                //log somehting is wrong there shouldn't be keys that are not OP_READ or OP_WRITE
+                //log something is wrong there shouldn't be keys that are not OP_READ or OP_WRITE
             }
 
             keyIterator.remove();

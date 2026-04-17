@@ -2,11 +2,19 @@ package bg.sofia.uni.fmi.mjt.server;
 
 import bg.sofia.uni.fmi.mjt.api.requester.CacheRequester;
 import bg.sofia.uni.fmi.mjt.api.requester.HttpRequester;
+import bg.sofia.uni.fmi.mjt.api.response.Nutrient;
+import bg.sofia.uni.fmi.mjt.json.NutrientDeserializer;
+import bg.sofia.uni.fmi.mjt.server.cache.Cache;
+import bg.sofia.uni.fmi.mjt.server.cache.storage.BarcodeStorage;
+import bg.sofia.uni.fmi.mjt.server.cache.storage.FoodStorage;
+import bg.sofia.uni.fmi.mjt.server.cache.storage.QueryStorage;
 import bg.sofia.uni.fmi.mjt.server.repository.FoodDataRepository;
 import bg.sofia.uni.fmi.mjt.server.repository.FoodRepository;
 import bg.sofia.uni.fmi.mjt.server.thread.AcceptorWorker;
 import bg.sofia.uni.fmi.mjt.server.thread.IOWorker;
 import bg.sofia.uni.fmi.mjt.util.NioUtils;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -15,6 +23,7 @@ import java.net.http.HttpClient;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
+import java.time.Duration;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -23,32 +32,38 @@ public class Server {
     private static final int SERVER_PORT = 7777;
     private static final int IO_WORKER_COUNT = 4;
     private static final int REQUEST_WORKER_COUNT = 200;
+    private static final Duration CACHE_TIME_TO_LIVE = Duration.ofDays(1);
     private static final String API_KEY_NAME = "FOOD_API_KEY";
 
-    private AcceptorWorker acceptorWorker;
+
+    private final Gson gson;
     private final IOWorker[] ioWorkers;
     private final ExecutorService acceptPool;
     private final ExecutorService ioPool;
     private final ExecutorService requestPool;
     private final FoodRepository foodRepository;
     private Selector selector;
+    private AcceptorWorker acceptorWorker;
 
     public static String getApiKey() {
         return System.getenv(API_KEY_NAME);
     }
 
     public Server() {
-        acceptorWorker = null;
-        ioWorkers = new IOWorker[IO_WORKER_COUNT];
-        acceptPool = Executors.newSingleThreadExecutor();
-        ioPool = Executors.newFixedThreadPool(IO_WORKER_COUNT);
-        requestPool = Executors.newFixedThreadPool(REQUEST_WORKER_COUNT);
+        this.gson = new GsonBuilder()
+            .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
+            .create();
+        this.ioWorkers = new IOWorker[IO_WORKER_COUNT];
+        this.acceptPool = Executors.newSingleThreadExecutor();
+        this.ioPool = Executors.newFixedThreadPool(IO_WORKER_COUNT);
+        this.requestPool = Executors.newFixedThreadPool(REQUEST_WORKER_COUNT);
         createWorkers();
         startWorkers();
-        HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient());
-        CacheRequester cacheRequester = new CacheRequester();
-        foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
-        selector = null;
+        CacheRequester cacheRequester = createCacheRequester();
+        HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), gson);
+        this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
+        this.selector = null;
+        this.acceptorWorker = null;
     }
 
     private void createWorkers() {
@@ -65,6 +80,14 @@ public class Server {
         for (int i = 0; i < IO_WORKER_COUNT; i++) {
             ioPool.execute(ioWorkers[i]);
         }
+    }
+
+    private CacheRequester createCacheRequester() {
+        FoodStorage foodStorage = new FoodStorage(gson, CACHE_TIME_TO_LIVE);
+        QueryStorage queryStorage = new QueryStorage(gson);
+        BarcodeStorage barcodeStorage = new BarcodeStorage(gson);
+        Cache cache = new Cache(foodStorage, queryStorage, barcodeStorage);
+        return new CacheRequester(cache);
     }
 
     public void start() {
