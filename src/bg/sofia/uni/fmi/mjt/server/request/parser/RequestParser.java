@@ -5,14 +5,13 @@ import bg.sofia.uni.fmi.mjt.server.request.GetFoodByBarcode;
 import bg.sofia.uni.fmi.mjt.server.request.GetFoodReport;
 import bg.sofia.uni.fmi.mjt.server.request.InvalidRequest;
 import bg.sofia.uni.fmi.mjt.server.request.Request;
-import com.google.gson.Gson;
 
 public class RequestParser {
     private static final String GET_FOOD = "get-food";
     private static final String GET_FOOD_REPORT = "get-food-report";
     private static final String GET_FOOD_BY_BARCODE = "get-food-by-barcode";
 
-    public static Request parse(String input, Gson gson) {
+    public static Request parse(String input) {
         String strippedInput = input.strip();
         String request;
         String arguments;
@@ -26,20 +25,20 @@ public class RequestParser {
         }
 
         return switch (request) {
-            case GET_FOOD -> new GetFood(arguments, gson);
-            case GET_FOOD_REPORT -> handleFoodReport(arguments, gson);
-            case GET_FOOD_BY_BARCODE -> new GetFoodByBarcode(arguments, gson);
+            case GET_FOOD -> new GetFood(arguments);
+            case GET_FOOD_REPORT -> handleFoodReport(arguments);
+            case GET_FOOD_BY_BARCODE -> new GetFoodByBarcode(arguments);
             default -> new InvalidRequest();
         };
     }
 
-    private static Request handleFoodReport(String arguments, Gson gson) {
+    private static Request handleFoodReport(String arguments) {
         int id;
         try {
             id = Integer.parseInt(arguments);
         } catch (NumberFormatException e) {
             return new InvalidRequest();
         }
-        return new GetFoodReport(id, gson);
+        return new GetFoodReport(id);
     }
 }

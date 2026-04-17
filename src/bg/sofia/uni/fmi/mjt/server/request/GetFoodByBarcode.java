@@ -8,15 +8,14 @@ import java.util.List;
 
 public class GetFoodByBarcode implements Request {
     private final String barcode;
-    private final Gson gson;
 
-    public GetFoodByBarcode(String barcode, Gson gson) {
+    public GetFoodByBarcode(String barcode) {
         this.barcode = barcode;
-        this.gson = gson;
     }
 
     @Override
     public String request(FoodRepository repository) {
+        Gson gson = new Gson();
         Food food = repository.findByBarcode(barcode);
         if (food == null) {
             InvalidRequest invalidRequest = new InvalidRequest();

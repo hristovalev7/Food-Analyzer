@@ -2,7 +2,7 @@ package bg.sofia.uni.fmi.mjt.server.thread;
 
 import java.nio.ByteBuffer;
 
-class Attachment {
+public class Attachment {
     private ByteBuffer buffer;
     private String pendingResponse;
 
