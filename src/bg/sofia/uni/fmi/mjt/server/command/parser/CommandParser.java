@@ -1,15 +1,15 @@
 package bg.sofia.uni.fmi.mjt.server.command.parser;
 
-import bg.sofia.uni.fmi.mjt.server.ServerNIO;
+import bg.sofia.uni.fmi.mjt.server.Server;
 import bg.sofia.uni.fmi.mjt.server.command.Command;
 import bg.sofia.uni.fmi.mjt.server.command.InvalidCommand;
 import bg.sofia.uni.fmi.mjt.server.command.Shutdown;
 
 public class CommandParser {
     private static final String STOP_COMMAND = "stop";
-    private final ServerNIO server;
+    private final Server server;
 
-    public CommandParser(ServerNIO server) {
+    public CommandParser(Server server) {
         this.server = server;
     }
 

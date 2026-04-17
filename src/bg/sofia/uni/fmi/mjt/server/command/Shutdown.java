@@ -1,11 +1,11 @@
 package bg.sofia.uni.fmi.mjt.server.command;
 
-import bg.sofia.uni.fmi.mjt.server.ServerNIO;
+import bg.sofia.uni.fmi.mjt.server.Server;
 
 public class Shutdown implements Command {
-    private final ServerNIO server;
+    private final Server server;
 
-    public Shutdown(ServerNIO server) {
+    public Shutdown(Server server) {
         this.server = server;
     }
 

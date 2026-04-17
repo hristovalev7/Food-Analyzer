@@ -35,7 +35,6 @@ public class Server {
     private static final Duration CACHE_TIME_TO_LIVE = Duration.ofDays(1);
     private static final String API_KEY_NAME = "FOOD_API_KEY";
 
-
     private final Gson gson;
     private final IOWorker[] ioWorkers;
     private final ExecutorService acceptPool;
@@ -43,6 +42,7 @@ public class Server {
     private final ExecutorService requestPool;
     private final FoodRepository foodRepository;
     private Selector selector;
+    private ServerSocketChannel server;
     private AcceptorWorker acceptorWorker;
 
     public static String getApiKey() {
@@ -91,7 +91,8 @@ public class Server {
     }
 
     public void start() {
-        try (ServerSocketChannel server = ServerSocketChannel.open()) {
+        try {
+            server = ServerSocketChannel.open();
             server.configureBlocking(false);
             server.bind(new InetSocketAddress(SERVER_HOST, SERVER_PORT));
 
@@ -102,9 +103,11 @@ public class Server {
             acceptPool.execute(acceptorWorker);
         } catch (IOException e) {
             throw new UncheckedIOException("There was a problem starting the server!", e);
-        } finally {
-            cleanup();
         }
+    }
+
+    public void stop() {
+        cleanup();
     }
 
     private void cleanup() {
@@ -119,6 +122,7 @@ public class Server {
 
         NioUtils.closeChannels(selector);
         NioUtils.closeSelector(selector);
+        NioUtils.closeChannel(server);
         //logger.close()
     }
 }
