@@ -35,12 +35,12 @@ public class Server {
     private static final Duration CACHE_TIME_TO_LIVE = Duration.ofDays(1);
     private static final String API_KEY_NAME = "FOOD_API_KEY";
 
-    private final Gson gson;
     private final IOWorker[] ioWorkers;
     private final ExecutorService acceptPool;
     private final ExecutorService ioPool;
     private final ExecutorService requestPool;
     private final FoodRepository foodRepository;
+    private final Gson gson;
     private Selector selector;
     private ServerSocketChannel server;
     private AcceptorWorker acceptorWorker;
@@ -50,19 +50,20 @@ public class Server {
     }
 
     public Server() {
-        this.gson = new GsonBuilder()
-            .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
-            .create();
         this.ioWorkers = new IOWorker[IO_WORKER_COUNT];
         this.acceptPool = Executors.newSingleThreadExecutor();
         this.ioPool = Executors.newFixedThreadPool(IO_WORKER_COUNT);
         this.requestPool = Executors.newFixedThreadPool(REQUEST_WORKER_COUNT);
         createWorkers();
         startWorkers();
+        this.gson = new GsonBuilder()
+            .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
+            .create();
         CacheRequester cacheRequester = createCacheRequester();
         HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), gson);
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
         this.selector = null;
+        this.server = null;
         this.acceptorWorker = null;
     }
 
@@ -123,6 +124,5 @@ public class Server {
         NioUtils.closeChannels(selector);
         NioUtils.closeSelector(selector);
         NioUtils.closeChannel(server);
-        //logger.close()
     }
 }
