@@ -69,7 +69,7 @@ public class Server {
     private void createWorkers() {
         try {
             for (int i = 0; i < IO_WORKER_COUNT; i++) {
-                ioWorkers[i] = new IOWorker(foodRepository, requestPool);
+                ioWorkers[i] = new IOWorker(foodRepository, requestPool, gson);
             }
         } catch (IOException e) {
             throw new UncheckedIOException("There was an error creating a worker thread", e);
