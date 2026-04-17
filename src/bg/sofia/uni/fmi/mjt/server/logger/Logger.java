@@ -8,15 +8,15 @@ import java.time.LocalDateTime;
 public class Logger {
     private static final String WRITE_ERROR_MESSAGE = "There was an error writing to the log file";
     private final Writer logFile;
-    private final PrintStream console;
+    private final PrintStream output;
 
-    public Logger(Writer logFile, PrintStream console) {
+    public Logger(Writer logFile, PrintStream output) {
         this.logFile = logFile;
-        this.console = console;
+        this.output = output;
     }
 
     public void logMessage(String message) {
-        console.println(message);
+        output.println(message);
         if (logFile == null) {
             return;
         }
@@ -28,12 +28,12 @@ public class Logger {
             logFile.write(LocalDateTime.now() + ": " + message + System.lineSeparator());
             logFile.flush();
         } catch (IOException e) {
-            console.println(WRITE_ERROR_MESSAGE);
+            output.println(WRITE_ERROR_MESSAGE);
         }
     }
 
     public void logException(Throwable throwable) {
-        console.println(throwable.getMessage());
+        output.println(throwable.getMessage());
         if (logFile == null) {
             return;
         }
@@ -46,7 +46,7 @@ public class Logger {
             writeStackTrace(throwable);
             logFile.flush();
         } catch (IOException e) {
-            console.println(WRITE_ERROR_MESSAGE);
+            output.println(WRITE_ERROR_MESSAGE);
         }
     }
 
@@ -64,7 +64,7 @@ public class Logger {
         try {
             logFile.close();
         } catch (IOException e) {
-            console.println("There was an error closing the log file" + e.getMessage());
+            output.println("There was an error closing the log file" + e.getMessage());
         }
     }
 }
