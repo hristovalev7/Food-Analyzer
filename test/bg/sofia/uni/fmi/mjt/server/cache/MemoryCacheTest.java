@@ -2,7 +2,7 @@ package bg.sofia.uni.fmi.mjt.server.cache;
 
 import bg.sofia.uni.fmi.mjt.api.response.Food;
 import bg.sofia.uni.fmi.mjt.exception.CorruptedCacheException;
-import bg.sofia.uni.fmi.mjt.server.logger.Logger;
+import bg.sofia.uni.fmi.mjt.server.logger.LoggerOLD;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -24,10 +24,10 @@ import static org.mockito.Mockito.verify;
 public class MemoryCacheTest {
     private static final Food FOOD = new Food("", 1, "123", "", List.of());
     private static final Food FOOD_NO_GTIN = new Food("", 2, null, "", List.of());
-    private final Logger logger = Mockito.mock();
+    private final LoggerOLD loggerOLD = Mockito.mock();
     private final Set<Integer> ids = new HashSet<>();
     private final Map<String, Integer> barcodes = new HashMap<>();
-    private final MemoryCache memoryCache = new MemoryCache(logger, barcodes, ids);
+    private final MemoryCache memoryCache = new MemoryCache(loggerOLD, barcodes, ids);
 
     @BeforeEach
     void setUp() {
@@ -82,7 +82,7 @@ public class MemoryCacheTest {
         String barcode = "barcode";
         String id = "abc";
         memoryCache.addBarcodeIDPair(barcode, id);
-        verify(logger).logMessage(anyString());
+        verify(loggerOLD).logMessage(anyString());
         assertFalse(barcodes.containsKey(barcode),
             "Trying to add a barcode-id pair with invalid id shouldn't add it to the map");
     }
@@ -108,6 +108,6 @@ public class MemoryCacheTest {
         Stream<String> idStream = Stream.of("1", "2", "3", "abc", "5", "6", "7", "8", "9");
         assertThrows(CorruptedCacheException.class, () -> memoryCache.addID(idStream),
             "CorruptedCacheException should be thrown when there is an invalid id in ids.txt");
-        verify(logger).logException(any());
+        verify(loggerOLD).logException(any());
     }
 }

@@ -1,70 +1,53 @@
 package bg.sofia.uni.fmi.mjt.server.logger;
 
-import java.io.IOException;
-import java.io.PrintStream;
-import java.io.Writer;
+import java.io.PrintWriter;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.concurrent.ExecutorService;
 
-public class Logger {
-    private static final String WRITE_ERROR_MESSAGE = "There was an error writing to the log file";
-    private final Writer logFile;
-    private final PrintStream output;
+public class Logger implements AutoCloseable {
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss");
+    private static final char LEFT = '[';
+    private static final char RIGHT = ']';
 
-    public Logger(Writer logFile, PrintStream output) {
-        this.logFile = logFile;
-        this.output = output;
+    private final PrintWriter writer;
+    private final ExecutorService logPool;
+
+    public Logger(PrintWriter writer, ExecutorService logPool) {
+        this.writer = writer;
+        this.logPool = logPool;
     }
 
     public void logMessage(String message) {
-        output.println(message);
-        if (logFile == null) {
-            return;
-        }
-        write(message);
+        String formattedMessage = formatDate(LocalDateTime.now()) + " " + message;
+        System.err.println(formattedMessage);
+        logPool.execute(() -> writeToFile(formattedMessage));
     }
 
-    private synchronized void write(String message) {
-        try {
-            logFile.write(LocalDateTime.now() + ": " + message + System.lineSeparator());
-            logFile.flush();
-        } catch (IOException e) {
-            output.println(WRITE_ERROR_MESSAGE);
-        }
+    private void writeToFile(String message) {
+        writer.write(message);
+        writer.flush();
     }
 
-    public void logException(Throwable throwable) {
-        output.println(throwable.getMessage());
-        if (logFile == null) {
-            return;
-        }
-        write(throwable);
+    public void logThrowable(Throwable throwable) {
+        String formattedMessage = formatDate(LocalDateTime.now()) + " " + throwable.getMessage();
+        System.err.println(formattedMessage);
+        logPool.execute(() -> writeToFile(throwable, formattedMessage));
     }
 
-    private synchronized void write(Throwable throwable) {
-        try {
-            logFile.write(LocalDateTime.now() + ": " + throwable.getMessage() + System.lineSeparator());
-            writeStackTrace(throwable);
-            logFile.flush();
-        } catch (IOException e) {
-            output.println(WRITE_ERROR_MESSAGE);
-        }
+    private void writeToFile(Throwable throwable, String message) {
+        writer.write(message);
+        throwable.printStackTrace(new PrintWriter(writer));
+        writer.flush();
     }
 
-    private void writeStackTrace(Throwable throwable) throws IOException {
-        for (StackTraceElement stackTraceElement : throwable.getStackTrace()) {
-            logFile.write(stackTraceElement.toString() + System.lineSeparator());
-        }
+    private String formatDate(LocalDateTime dateTime) {
+        return LEFT + dateTime.format(DATE_TIME_FORMATTER) + RIGHT;
     }
 
+    @Override
     public void close() {
-        if (logFile == null) {
-            return;
-        }
-
-        try {
-            logFile.close();
-        } catch (IOException e) {
-            output.println("There was an error closing the log file" + e.getMessage());
-        }
+        writer.flush();
+        writer.close();
     }
 }

@@ -1,7 +1,7 @@
 package bg.sofia.uni.fmi.mjt.server.cache;
 
 import bg.sofia.uni.fmi.mjt.api.response.Food;
-import bg.sofia.uni.fmi.mjt.server.logger.Logger;
+import bg.sofia.uni.fmi.mjt.server.logger.LoggerOLD;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.junit.jupiter.api.Test;
@@ -39,9 +39,9 @@ public class FileCacheTest {
     private static final Type LIST_TYPE = new TypeToken<List<Food>>() {
     }.getType();
 
-    private final Logger logger = Mockito.mock();
+    private final LoggerOLD loggerOLD = Mockito.mock();
     private final Gson gson = Mockito.mock();
-    private final FileCache fileCache = new FileCache(logger, gson);
+    private final FileCache fileCache = new FileCache(loggerOLD, gson);
 
     @Test
     void testGetFoodByIDValidID() throws IOException {
@@ -59,7 +59,7 @@ public class FileCacheTest {
         try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
             mockedFiles.when(() -> Files.newBufferedReader(any())).thenThrow(IOException.class);
             Food result = fileCache.getFoodByID(1);
-            verify(logger).logException(any(IOException.class));
+            verify(loggerOLD).logException(any(IOException.class));
             assertNull(result, "Null should be returned when an invalid id is given");
         }
     }
@@ -89,7 +89,7 @@ public class FileCacheTest {
         try (MockedStatic<Files> mockedFiles = mockStatic(Files.class)) {
             mockedFiles.when(() -> Files.newBufferedReader(any())).thenThrow(IOException.class);
             List<Food> result = fileCache.getFoodByQuery("query");
-            verify(logger).logException(any(IOException.class));
+            verify(loggerOLD).logException(any(IOException.class));
             assertNull(result, "Null should be returned when opening the file with the food data throws IOException");
         }
     }
@@ -163,7 +163,7 @@ public class FileCacheTest {
             verify(barcodeWriter, never()).write(food.fdcId() + System.lineSeparator());
             verify(foodWriter, never()).write(gson.toJson(food) + System.lineSeparator());
             verify(idWriter, never()).write(food.fdcId() + System.lineSeparator());
-            verify(logger).logException(any(IOException.class));
+            verify(loggerOLD).logException(any(IOException.class));
         }
     }
 

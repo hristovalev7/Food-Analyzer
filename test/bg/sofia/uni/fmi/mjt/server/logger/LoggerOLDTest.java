@@ -14,20 +14,20 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-public class LoggerTest {
+public class LoggerOLDTest {
     private static final String WRITE_ERROR_MESSAGE = "There was an error writing to the log file";
     private final Writer logFileMock = Mockito.mock();
     private final PrintStream consoleMock = Mockito.mock();
     private final Throwable exceptionMock = Mockito.mock();
     private final String message = "TestMessage";
-    private final Logger logger = new Logger(logFileMock, consoleMock);
+    private final LoggerOLD loggerOLD = new LoggerOLD(logFileMock, consoleMock);
 
     @Test
     void testLogMessageLogsInConsoleAndFile() throws IOException {
         doNothing().when(logFileMock).write(anyString());
         doNothing().when(logFileMock).flush();
 
-        logger.logMessage(message);
+        loggerOLD.logMessage(message);
 
         verify(consoleMock).println(message);
         verify(logFileMock).write(anyString());
@@ -39,7 +39,7 @@ public class LoggerTest {
         doThrow(IOException.class).when(logFileMock).write(anyString());
         doNothing().when(logFileMock).flush();
 
-        logger.logMessage(message);
+        loggerOLD.logMessage(message);
         verify(consoleMock).println(message);
         verify(consoleMock).println(WRITE_ERROR_MESSAGE);
     }
@@ -52,7 +52,7 @@ public class LoggerTest {
         when(exceptionMock.getStackTrace()).thenReturn(stackTraceElements);
         when(stackTraceElements[0].toString()).thenReturn("StackTraceElement");
 
-        logger.logException(exceptionMock);
+        loggerOLD.logException(exceptionMock);
 
         verify(consoleMock).println(message);
         verify(logFileMock, times(2)).write(anyString());
@@ -65,7 +65,7 @@ public class LoggerTest {
         doNothing().when(logFileMock).flush();
         when(exceptionMock.getMessage()).thenReturn(message);
 
-        logger.logException(exceptionMock);
+        loggerOLD.logException(exceptionMock);
         verify(consoleMock).println(message);
         verify(consoleMock).println(WRITE_ERROR_MESSAGE);
     }
@@ -74,7 +74,7 @@ public class LoggerTest {
     void testCloseClosesFileStream() throws IOException {
         doNothing().when(logFileMock).close();
 
-        logger.close();
+        loggerOLD.close();
 
         verify(logFileMock).close();
     }
@@ -83,7 +83,7 @@ public class LoggerTest {
     void testCloseLogsOnConsoleWhenCloseFails() throws IOException {
         doThrow(IOException.class).when(logFileMock).close();
 
-        logger.close();
+        loggerOLD.close();
 
         verify(logFileMock).close();
         verify(consoleMock).println(anyString());
