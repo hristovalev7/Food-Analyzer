@@ -3,6 +3,7 @@ package bg.sofia.uni.fmi.mjt.server.thread;
 import bg.sofia.uni.fmi.mjt.server.repository.FoodRepository;
 import bg.sofia.uni.fmi.mjt.server.request.response.PendingResponse;
 import bg.sofia.uni.fmi.mjt.util.NioUtils;
+import com.google.gson.Gson;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -25,14 +26,16 @@ public class IOWorker implements Runnable {
     private final Selector selector;
     private final Queue<SocketChannel> newConnections;
     private final Queue<PendingResponse> pendingResponses;
+    private final Gson gson;
     private volatile boolean isRunning;
 
-    public IOWorker(FoodRepository foodRepository, ExecutorService requestWorkerPool) throws IOException {
+    public IOWorker(FoodRepository foodRepository, ExecutorService requestWorkerPool, Gson gson) throws IOException {
         this.foodRepository = foodRepository;
         this.requestWorkerPool = requestWorkerPool;
         this.selector = Selector.open();
         this.newConnections = new ConcurrentLinkedQueue<>();
         this.pendingResponses = new ConcurrentLinkedQueue<>();
+        this.gson = gson;
         this.isRunning = false;
     }
 
@@ -134,7 +137,8 @@ public class IOWorker implements Runnable {
             buffer.get(bytes);
             String clientInput = new String(bytes);
             buffer.clear();
-            ClientRequestWorker requestWorker = new ClientRequestWorker(foodRepository, clientInput, clientKey, this);
+            ClientRequestWorker requestWorker =
+                new ClientRequestWorker(foodRepository, clientInput, clientKey, this, gson);
             requestWorkerPool.execute(requestWorker);
         }
     }
