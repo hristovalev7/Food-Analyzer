@@ -8,6 +8,7 @@ import bg.sofia.uni.fmi.mjt.server.cache.Cache;
 import bg.sofia.uni.fmi.mjt.server.cache.storage.BarcodeStorage;
 import bg.sofia.uni.fmi.mjt.server.cache.storage.FoodStorage;
 import bg.sofia.uni.fmi.mjt.server.cache.storage.QueryStorage;
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import bg.sofia.uni.fmi.mjt.server.repository.FoodDataRepository;
 import bg.sofia.uni.fmi.mjt.server.repository.FoodRepository;
 import bg.sofia.uni.fmi.mjt.server.thread.AcceptorWorker;
@@ -16,14 +17,20 @@ import bg.sofia.uni.fmi.mjt.util.NioUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
 import java.nio.channels.ServerSocketChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -39,6 +46,8 @@ public class Server {
     private final ExecutorService acceptPool;
     private final ExecutorService ioPool;
     private final ExecutorService requestPool;
+    private final ExecutorService logPool;
+    private final Logger logger;
     private final FoodRepository foodRepository;
     private final Gson gson;
     private Selector selector;
@@ -54,6 +63,8 @@ public class Server {
         this.acceptPool = Executors.newSingleThreadExecutor();
         this.ioPool = Executors.newFixedThreadPool(IO_WORKER_COUNT);
         this.requestPool = Executors.newFixedThreadPool(REQUEST_WORKER_COUNT);
+        this.logPool = Executors.newSingleThreadExecutor();
+        this.logger = new Logger(openLogFile(), logPool);
         createWorkers();
         startWorkers();
         this.gson = new GsonBuilder()
@@ -73,6 +84,7 @@ public class Server {
                 ioWorkers[i] = new IOWorker(foodRepository, requestPool, gson);
             }
         } catch (IOException e) {
+            logger.logThrowable(e);
             throw new UncheckedIOException("There was an error creating a worker thread", e);
         }
     }
@@ -81,6 +93,20 @@ public class Server {
         for (int i = 0; i < IO_WORKER_COUNT; i++) {
             ioPool.execute(ioWorkers[i]);
         }
+    }
+
+    private PrintWriter openLogFile() {
+        String fileName = LocalDateTime.now().format(Logger.DATE_TIME_FORMATTER) + Logger.SUFFIX;
+        Path logFile = Logger.LOG_DIRECTORY.resolve(fileName);
+        BufferedWriter bufferedWriter;
+        try {
+            bufferedWriter = Files.newBufferedWriter(logFile, StandardOpenOption.CREATE);
+        } catch (IOException e) {
+            System.err.println("Couldn't create a log file");
+            e.printStackTrace(System.err);
+            return null;
+        }
+        return new PrintWriter(bufferedWriter);
     }
 
     private CacheRequester createCacheRequester() {
@@ -115,6 +141,7 @@ public class Server {
         acceptPool.shutdown();
         ioPool.shutdown();
         requestPool.shutdown();
+        logPool.shutdown();
 
         acceptorWorker.stop();
         for (IOWorker ioWorker : ioWorkers) {

@@ -1,12 +1,15 @@
 package bg.sofia.uni.fmi.mjt.server.logger;
 
 import java.io.PrintWriter;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ExecutorService;
 
 public class Logger implements AutoCloseable {
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss");
+    public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss");
+    public static final Path LOG_DIRECTORY = Path.of("logs");
+    public static final String SUFFIX = ".log";
     private static final char LEFT = '[';
     private static final char RIGHT = ']';
 
@@ -19,6 +22,9 @@ public class Logger implements AutoCloseable {
     }
 
     public void logMessage(String message) {
+        if (writer == null) {
+            return;
+        }
         String formattedMessage = formatDate(LocalDateTime.now()) + " " + message;
         System.err.println(formattedMessage);
         logPool.execute(() -> writeToFile(formattedMessage));
@@ -30,6 +36,10 @@ public class Logger implements AutoCloseable {
     }
 
     public void logThrowable(Throwable throwable) {
+        if (writer == null) {
+            return;
+        }
+
         String formattedMessage = formatDate(LocalDateTime.now()) + " " + throwable.getMessage();
         System.err.println(formattedMessage);
         logPool.execute(() -> writeToFile(throwable, formattedMessage));
@@ -47,6 +57,10 @@ public class Logger implements AutoCloseable {
 
     @Override
     public void close() {
+        if (writer == null) {
+            return;
+        }
+
         writer.flush();
         writer.close();
     }
