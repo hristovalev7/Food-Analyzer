@@ -1,6 +1,7 @@
 package bg.sofia.uni.fmi.mjt.server.cache.storage;
 
 import bg.sofia.uni.fmi.mjt.server.cache.entry.BarcodeCacheEntry;
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 
@@ -9,7 +10,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public final class BarcodeStorage extends AbstractStorage<String, Integer> {
     private static final Path CACHE_FILE = Path.of("cache", "barcodes.txt");
@@ -17,10 +17,10 @@ public final class BarcodeStorage extends AbstractStorage<String, Integer> {
     private final Map<String, Integer> memoryCache;
     private final ReadWriteLock lock;
 
-    public BarcodeStorage(Gson gson) {
-        super(gson, CACHE_FILE);
+    public BarcodeStorage(ReadWriteLock lock, Gson gson, Logger logger) {
+        super(gson, logger, CACHE_FILE);
         this.memoryCache = new HashMap<>();
-        this.lock = new ReentrantReadWriteLock();
+        this.lock = lock;
     }
 
     @Override
@@ -62,8 +62,7 @@ public final class BarcodeStorage extends AbstractStorage<String, Integer> {
             BarcodeCacheEntry barcodeCacheEntry = super.getGson().fromJson(entry, BarcodeCacheEntry.class);
             memoryCache.put(barcodeCacheEntry.barcode(), barcodeCacheEntry.fdcId());
         } catch (JsonParseException e) {
-            // log
-            e.printStackTrace();
+            super.getLogger().logThrowable(e);
         }
     }
 }

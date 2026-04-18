@@ -1,5 +1,6 @@
 package bg.sofia.uni.fmi.mjt.server.thread;
 
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import bg.sofia.uni.fmi.mjt.server.repository.FoodRepository;
 import bg.sofia.uni.fmi.mjt.server.request.response.PendingResponse;
 import bg.sofia.uni.fmi.mjt.util.NioUtils;
@@ -27,15 +28,18 @@ public class IOWorker implements Runnable {
     private final Queue<SocketChannel> newConnections;
     private final Queue<PendingResponse> pendingResponses;
     private final Gson gson;
+    private final Logger logger;
     private volatile boolean isRunning;
 
-    public IOWorker(FoodRepository foodRepository, ExecutorService requestWorkerPool, Gson gson) throws IOException {
+    public IOWorker(FoodRepository foodRepository, ExecutorService requestWorkerPool, Gson gson, Logger logger)
+        throws IOException {
         this.foodRepository = foodRepository;
         this.requestWorkerPool = requestWorkerPool;
         this.selector = Selector.open();
         this.newConnections = new ConcurrentLinkedQueue<>();
         this.pendingResponses = new ConcurrentLinkedQueue<>();
         this.gson = gson;
+        this.logger = logger;
         this.isRunning = false;
     }
 
@@ -58,8 +62,7 @@ public class IOWorker implements Runnable {
             try {
                 iterateChannels();
             } catch (IOException e) {
-                //log
-                e.printStackTrace();
+                logger.logThrowable(e);
             }
         }
         NioUtils.closeChannels(selector);
@@ -110,8 +113,7 @@ public class IOWorker implements Runnable {
             } else if (clientKey.isWritable()) {
                 handleWriteable(clientKey);
             } else {
-                System.out.println("The key " + clientKey + " shouldn't even be registered in this selector");
-                //log something is wrong there shouldn't be keys that are not OP_READ or OP_WRITE
+                logger.logMessage("The key " + clientKey + " shouldn't even be registered in this selector");
             }
 
             keyIterator.remove();
@@ -138,7 +140,7 @@ public class IOWorker implements Runnable {
             String clientInput = new String(bytes);
             buffer.clear();
             ClientRequestWorker requestWorker =
-                new ClientRequestWorker(foodRepository, clientInput, clientKey, this, gson);
+                new ClientRequestWorker(foodRepository, clientInput, clientKey, this);
             requestWorkerPool.execute(requestWorker);
         }
     }
@@ -182,6 +184,14 @@ public class IOWorker implements Runnable {
             buffer.clear();
             clientKey.interestOps(SelectionKey.OP_READ);
         }
+    }
+
+    public Gson getGson() {
+        return gson;
+    }
+
+    public Logger getLogger() {
+        return logger;
     }
 
     public void stop() {

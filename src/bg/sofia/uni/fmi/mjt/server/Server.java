@@ -33,6 +33,8 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class Server {
     private static final String SERVER_HOST = "localhost";
@@ -71,7 +73,7 @@ public class Server {
             .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
             .create();
         CacheRequester cacheRequester = createCacheRequester();
-        HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), gson);
+        HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), gson, logger);
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
         this.selector = null;
         this.server = null;
@@ -81,7 +83,7 @@ public class Server {
     private void createWorkers() {
         try {
             for (int i = 0; i < IO_WORKER_COUNT; i++) {
-                ioWorkers[i] = new IOWorker(foodRepository, requestPool, gson);
+                ioWorkers[i] = new IOWorker(foodRepository, requestPool, gson, logger);
             }
         } catch (IOException e) {
             logger.logThrowable(e);
@@ -110,10 +112,15 @@ public class Server {
     }
 
     private CacheRequester createCacheRequester() {
-        FoodStorage foodStorage = new FoodStorage(gson, CACHE_TIME_TO_LIVE);
-        QueryStorage queryStorage = new QueryStorage(gson);
-        BarcodeStorage barcodeStorage = new BarcodeStorage(gson);
+        ReadWriteLock foodLock = new ReentrantReadWriteLock();
+        ReadWriteLock queryLock = new ReentrantReadWriteLock();
+        ReadWriteLock barcodeLock = new ReentrantReadWriteLock();
+
+        FoodStorage foodStorage = new FoodStorage(foodLock, CACHE_TIME_TO_LIVE, gson, logger);
+        QueryStorage queryStorage = new QueryStorage(queryLock, gson, logger);
+        BarcodeStorage barcodeStorage = new BarcodeStorage(barcodeLock, gson, logger);
         Cache cache = new Cache(foodStorage, queryStorage, barcodeStorage);
+
         return new CacheRequester(cache);
     }
 
@@ -126,7 +133,7 @@ public class Server {
             selector = Selector.open();
             server.register(selector, SelectionKey.OP_ACCEPT);
 
-            acceptorWorker = new AcceptorWorker(ioWorkers, selector);
+            acceptorWorker = new AcceptorWorker(ioWorkers, selector, logger);
             acceptPool.execute(acceptorWorker);
         } catch (IOException e) {
             throw new UncheckedIOException("There was a problem starting the server!", e);

@@ -1,6 +1,7 @@
 package bg.sofia.uni.fmi.mjt.server.cache.storage;
 
 import bg.sofia.uni.fmi.mjt.server.cache.entry.QueryCacheEntry;
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 
@@ -10,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public final class QueryStorage extends AbstractStorage<String, List<Integer>> {
     private static final Path CACHE_FILE = Path.of("cache", "queries.txt");
@@ -18,10 +18,10 @@ public final class QueryStorage extends AbstractStorage<String, List<Integer>> {
     private final Map<String, List<Integer>> memoryCache;
     private final ReadWriteLock lock;
 
-    public QueryStorage(Gson gson) {
-        super(gson, CACHE_FILE);
+    public QueryStorage(ReadWriteLock lock, Gson gson, Logger logger) {
+        super(gson, logger, CACHE_FILE);
         this.memoryCache = new HashMap<>();
-        this.lock = new ReentrantReadWriteLock();
+        this.lock = lock;
     }
 
     @Override
@@ -63,8 +63,7 @@ public final class QueryStorage extends AbstractStorage<String, List<Integer>> {
             QueryCacheEntry cacheEntry = super.getGson().fromJson(entry, QueryCacheEntry.class);
             memoryCache.put(cacheEntry.query(), cacheEntry.fdcIds());
         } catch (JsonParseException e) {
-            // log
-            e.printStackTrace();
+            super.getLogger().logThrowable(e);
         }
     }
 }

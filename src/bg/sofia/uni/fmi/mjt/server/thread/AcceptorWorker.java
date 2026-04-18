@@ -1,5 +1,6 @@
 package bg.sofia.uni.fmi.mjt.server.thread;
 
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import bg.sofia.uni.fmi.mjt.util.NioUtils;
 
 import java.io.IOException;
@@ -13,12 +14,14 @@ import java.util.Set;
 public class AcceptorWorker implements Runnable {
     private final IOWorker[] ioWorkers;
     private final Selector selector;
+    private final Logger logger;
     private int nextWorker;
     private volatile boolean isRunning;
 
-    public AcceptorWorker(IOWorker[] ioWorkers, Selector selector) {
+    public AcceptorWorker(IOWorker[] ioWorkers, Selector selector, Logger logger) {
         this.ioWorkers = ioWorkers;
         this.selector = selector;
+        this.logger = logger;
         nextWorker = 0;
         isRunning = false;
     }
@@ -30,8 +33,7 @@ public class AcceptorWorker implements Runnable {
             try {
                 iterateChannels();
             } catch (IOException e) {
-                //log
-                e.printStackTrace();
+                logger.logThrowable(e);
             }
         }
         NioUtils.closeChannels(selector);
@@ -58,15 +60,15 @@ public class AcceptorWorker implements Runnable {
     private void handleAcceptable(SelectionKey key) {
         try {
             ServerSocketChannel serverSocketChannel = (ServerSocketChannel) key.channel();
-            //log
             SocketChannel clientChannel = serverSocketChannel.accept();
+            String clientIpAddress = clientChannel.getRemoteAddress().toString();
+            logger.logMessage("Accepted a connection from " + clientIpAddress);
             clientChannel.configureBlocking(false);
 
             ioWorkers[nextWorker].addConnection(clientChannel);
             nextWorker = (nextWorker + 1) % ioWorkers.length;
         } catch (IOException e) {
-            //log
-            e.printStackTrace();
+            logger.logThrowable(e);
         }
     }
 

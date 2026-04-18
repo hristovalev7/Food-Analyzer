@@ -1,6 +1,7 @@
 package bg.sofia.uni.fmi.mjt.server.cache.storage;
 
 import bg.sofia.uni.fmi.mjt.server.cache.entry.CacheEntry;
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import com.google.gson.Gson;
 
 import java.io.BufferedReader;
@@ -13,10 +14,12 @@ import java.nio.file.StandardOpenOption;
 public abstract sealed class AbstractStorage<K, V> implements CacheStorage<K, V>
     permits BarcodeStorage, FoodStorage, QueryStorage {
     private final Gson gson;
+    private final Logger logger;
     private final Path cacheFile;
 
-    protected AbstractStorage(Gson gson, Path cacheFile) {
+    protected AbstractStorage(Gson gson, Logger logger, Path cacheFile) {
         this.gson = gson;
+        this.logger = logger;
         this.cacheFile = cacheFile;
     }
 
@@ -30,8 +33,7 @@ public abstract sealed class AbstractStorage<K, V> implements CacheStorage<K, V>
                 .filter(line -> !line.isBlank())
                 .forEach(this::loadEntry);
         } catch (IOException e) {
-            // log
-            e.printStackTrace();
+            logger.logThrowable(e);
         }
     }
 
@@ -41,8 +43,7 @@ public abstract sealed class AbstractStorage<K, V> implements CacheStorage<K, V>
             writer.write(gson.toJson(cacheEntry));
             writer.newLine();
         } catch (IOException e) {
-            // log
-            e.printStackTrace();
+            logger.logThrowable(e);
         }
     }
 
@@ -50,5 +51,9 @@ public abstract sealed class AbstractStorage<K, V> implements CacheStorage<K, V>
 
     protected Gson getGson() {
         return gson;
+    }
+
+    protected Logger getLogger() {
+        return logger;
     }
 }

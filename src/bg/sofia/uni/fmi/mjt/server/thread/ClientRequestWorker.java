@@ -1,6 +1,7 @@
 package bg.sofia.uni.fmi.mjt.server.thread;
 
 import bg.sofia.uni.fmi.mjt.exception.RequesterException;
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import bg.sofia.uni.fmi.mjt.server.repository.FoodRepository;
 import bg.sofia.uni.fmi.mjt.server.request.InvalidRequest;
 import bg.sofia.uni.fmi.mjt.server.request.Request;
@@ -15,13 +16,15 @@ public class ClientRequestWorker implements Runnable {
     private final SelectionKey key;
     private final IOWorker ioWorker;
     private final Gson gson;
+    private final Logger logger;
 
-    public ClientRequestWorker(FoodRepository foodRepository, String request, SelectionKey key, IOWorker ioWorker, Gson gson) {
+    public ClientRequestWorker(FoodRepository foodRepository, String request, SelectionKey key, IOWorker ioWorker) {
         this.foodRepository = foodRepository;
         this.request = request;
         this.key = key;
         this.ioWorker = ioWorker;
-        this.gson = gson;
+        this.gson = ioWorker.getGson();
+        this.logger = ioWorker.getLogger();
     }
 
     @Override
@@ -33,7 +36,7 @@ public class ClientRequestWorker implements Runnable {
         } catch (RequesterException e) {
             request = new InvalidRequest();
             response = request.request(null);
-            //log
+            logger.logThrowable(e);
         }
         ioWorker.addResponse(key, response);
     }

@@ -6,6 +6,7 @@ import bg.sofia.uni.fmi.mjt.api.request.RequestParameters;
 import bg.sofia.uni.fmi.mjt.api.response.APIResponse;
 import bg.sofia.uni.fmi.mjt.api.response.Food;
 import bg.sofia.uni.fmi.mjt.exception.RequesterException;
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import com.google.gson.Gson;
 
 import java.io.IOException;
@@ -29,18 +30,23 @@ public class HttpRequester implements Requester {
     private final ApiKey apiKey;
     private final HttpClient httpClient;
     private final Gson gson;
+    private final Logger logger;
 
-    public HttpRequester(String apiKey, HttpClient client, Gson gson) {
+    public HttpRequester(String apiKey, HttpClient client, Gson gson, Logger logger) {
         this.apiKey = ApiKey.from(apiKey);
         this.httpClient = client;
         this.gson = gson;
+        this.logger = logger;
     }
 
     @Override
     public Food findById(int id) throws RequesterException {
         URI uri = URI.create(ID_URL + id + QUERY_DELIMITER + Query.from(apiKey, List.of()));
-        String response = sendRequest(uri);
-        return gson.fromJson(response, Food.class);
+        HttpResponse<String> httpResponse = sendRequest(uri);
+        if (httpResponse == null) {
+            return null;
+        }
+        return gson.fromJson(httpResponse.body(), Food.class);
     }
 
     @Override
@@ -53,22 +59,24 @@ public class HttpRequester implements Requester {
             .build();
 
         URI uri = URI.create(KEYWORDS_URL + Query.from(apiKey, parameters.getParameters()));
-        String httpResponse = sendRequest(uri);
-        APIResponse response = gson.fromJson(httpResponse, APIResponse.class);
+        HttpResponse<String> httpResponse = sendRequest(uri);
+        if (httpResponse == null) {
+            return null;
+        }
+        APIResponse response = gson.fromJson(httpResponse.body(), APIResponse.class);
         return response.foods();
     }
 
-    private String sendRequest(URI uri) throws RequesterException {
+    private HttpResponse<String> sendRequest(URI uri) throws RequesterException {
         HttpRequest request = HttpRequest.newBuilder(uri).build();
-        HttpResponse<String> response;
+        HttpResponse<String> response = null;
 
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        } catch (IOException e) {
-            throw new RequesterException("There was a problem sending a request to the API", e);
-        } catch (InterruptedException e) {
-            throw new RequesterException("The request was interrupted", e);
+        } catch (IOException | InterruptedException e) {
+            logger.logThrowable(e);
         }
-        return response.body();
+
+        return response;
     }
 }

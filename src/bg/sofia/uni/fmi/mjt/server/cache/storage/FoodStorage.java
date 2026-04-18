@@ -2,6 +2,7 @@ package bg.sofia.uni.fmi.mjt.server.cache.storage;
 
 import bg.sofia.uni.fmi.mjt.api.response.Food;
 import bg.sofia.uni.fmi.mjt.server.cache.entry.FoodCacheEntry;
+import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 
@@ -16,7 +17,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public final class FoodStorage extends AbstractStorage<Integer, Food> {
     private static final Path CACHE_FILE = Path.of("cache", "food.txt");
@@ -25,10 +25,10 @@ public final class FoodStorage extends AbstractStorage<Integer, Food> {
     private final ReadWriteLock lock;
     private final Duration validityDuration;
 
-    public FoodStorage(Gson gson, Duration validityDuration) {
-        super(gson, CACHE_FILE);
+    public FoodStorage(ReadWriteLock lock, Duration validityDuration, Gson gson, Logger logger) {
+        super(gson, logger, CACHE_FILE);
         this.memoryCache = new HashMap<>();
-        this.lock = new ReentrantReadWriteLock();
+        this.lock = lock;
         this.validityDuration = validityDuration;
     }
 
@@ -76,8 +76,7 @@ public final class FoodStorage extends AbstractStorage<Integer, Food> {
                 memoryCache.put(cacheEntry.food().fdcId(), cacheEntry);
             }
         } catch (JsonParseException e) {
-            //log this
-            e.printStackTrace();
+            super.getLogger().logThrowable(e);
         }
     }
 
@@ -88,8 +87,7 @@ public final class FoodStorage extends AbstractStorage<Integer, Food> {
             writeToFile(temporaryFile);
             Files.move(temporaryFile, CACHE_FILE, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
-            // log
-            e.printStackTrace();
+            super.getLogger().logThrowable(e);
         } finally {
             lock.writeLock().unlock();
         }
