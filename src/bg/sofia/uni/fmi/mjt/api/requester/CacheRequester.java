@@ -29,4 +29,12 @@ public class CacheRequester implements Requester {
         return cache.getByBarcode(barcode)
             .orElse(null);
     }
+
+    public void saveFood(Food food) {
+        cache.saveFood(food);
+    }
+
+    public void saveQuery(String query, List<Food> foodList) {
+        cache.saveQuery(query, foodList);
+    }
 }

@@ -11,14 +11,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.locks.ReadWriteLock;
 
-public final class BarcodeStorage extends AbstractStorage<String, Integer> {
+public final class BarcodeStorage extends AbstractStorage<String, Integer, BarcodeCacheEntry> {
     private static final Path CACHE_FILE = Path.of("cache", "barcodes.txt");
 
     private final Map<String, Integer> memoryCache;
     private final ReadWriteLock lock;
 
     public BarcodeStorage(ReadWriteLock lock, Gson gson, Logger logger) {
-        super(gson, logger, CACHE_FILE);
+        super(gson, logger, CACHE_FILE, BarcodeCacheEntry.class);
         this.memoryCache = new HashMap<>();
         this.lock = lock;
     }

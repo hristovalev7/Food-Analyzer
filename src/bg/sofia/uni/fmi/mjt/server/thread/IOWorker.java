@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 
 public class IOWorker implements Runnable {
-    private static final int BUFFER_SIZE = 8192;
+    private static final int BUFFER_SIZE = 81920;
     private static final char DELIMITER = '\0';
 
     private final FoodRepository foodRepository;
@@ -171,9 +171,11 @@ public class IOWorker implements Runnable {
         Attachment attachment = (Attachment) clientKey.attachment();
         ByteBuffer buffer = attachment.getBuffer();
         String response = attachment.getPendingResponse();
-
+        System.out.println(clientChannel);
         if (buffer.position() == 0) {
-            buffer.put(response.getBytes());
+            byte[] responseBytes = response.getBytes();
+            buffer.put(responseBytes);
+            buffer.put(System.lineSeparator().getBytes());
             buffer.flip();
         }
         clientChannel.write(buffer);

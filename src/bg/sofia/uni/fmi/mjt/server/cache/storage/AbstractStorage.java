@@ -11,16 +11,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
-public abstract sealed class AbstractStorage<K, V> implements CacheStorage<K, V>
+public abstract sealed class AbstractStorage<K, V, G extends CacheEntry> implements CacheStorage<K, V>
     permits BarcodeStorage, FoodStorage, QueryStorage {
     private final Gson gson;
     private final Logger logger;
     private final Path cacheFile;
+    private final Class<G> typeToken;
 
-    protected AbstractStorage(Gson gson, Logger logger, Path cacheFile) {
+    protected AbstractStorage(Gson gson, Logger logger, Path cacheFile, Class<G> typeToken) {
         this.gson = gson;
         this.logger = logger;
         this.cacheFile = cacheFile;
+        this.typeToken = typeToken;
     }
 
     @Override
@@ -37,10 +39,10 @@ public abstract sealed class AbstractStorage<K, V> implements CacheStorage<K, V>
         }
     }
 
-    protected void putInFile(CacheEntry cacheEntry) {
+    protected void putInFile(G cacheEntry) {
         try (BufferedWriter writer = Files.newBufferedWriter(
             cacheFile, StandardOpenOption.APPEND, StandardOpenOption.CREATE)) {
-            writer.write(gson.toJson(cacheEntry));
+            writer.write(gson.toJson(cacheEntry, typeToken));
             writer.newLine();
         } catch (IOException e) {
             logger.logThrowable(e);

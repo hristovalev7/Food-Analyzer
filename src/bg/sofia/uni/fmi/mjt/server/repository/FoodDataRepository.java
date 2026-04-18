@@ -22,16 +22,26 @@ public class FoodDataRepository implements FoodRepository {
         if (cachedFood != null) {
             return cachedFood;
         }
-        return httpRequester.findById(id);
+
+        Food httpFood = httpRequester.findById(id);
+        if (httpFood != null) {
+            cacheRequester.saveFood(httpFood);
+        }
+        return httpFood;
     }
 
     @Override
     public List<Food> findByKeywords(String query) throws RequesterException {
-        List<Food> cachedFoods = cacheRequester.findByKeywords(query);
-        if (cachedFoods != null) {
-            return cachedFoods;
+        List<Food> cachedFoodList = cacheRequester.findByKeywords(query);
+        if (cachedFoodList != null) {
+            return cachedFoodList;
         }
-        return httpRequester.findByKeywords(query);
+
+        List<Food> httpFoodList = httpRequester.findByKeywords(query);
+        if (httpFoodList != null) {
+            cacheRequester.saveQuery(query, httpFoodList);
+        }
+        return httpFoodList;
     }
 
     @Override

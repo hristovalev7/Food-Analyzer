@@ -12,14 +12,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.locks.ReadWriteLock;
 
-public final class QueryStorage extends AbstractStorage<String, List<Integer>> {
+public final class QueryStorage extends AbstractStorage<String, List<Integer>, QueryCacheEntry> {
     private static final Path CACHE_FILE = Path.of("cache", "queries.txt");
 
     private final Map<String, List<Integer>> memoryCache;
     private final ReadWriteLock lock;
 
     public QueryStorage(ReadWriteLock lock, Gson gson, Logger logger) {
-        super(gson, logger, CACHE_FILE);
+        super(gson, logger, CACHE_FILE, QueryCacheEntry.class);
         this.memoryCache = new HashMap<>();
         this.lock = lock;
     }

@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.locks.ReadWriteLock;
 
-public final class FoodStorage extends AbstractStorage<Integer, Food> {
+public final class FoodStorage extends AbstractStorage<Integer, Food, FoodCacheEntry> {
     private static final Path CACHE_FILE = Path.of("cache", "food.txt");
 
     private final Map<Integer, FoodCacheEntry> memoryCache;
@@ -26,7 +26,7 @@ public final class FoodStorage extends AbstractStorage<Integer, Food> {
     private final Duration validityDuration;
 
     public FoodStorage(ReadWriteLock lock, Duration validityDuration, Gson gson, Logger logger) {
-        super(gson, logger, CACHE_FILE);
+        super(gson, logger, CACHE_FILE, FoodCacheEntry.class);
         this.memoryCache = new HashMap<>();
         this.lock = lock;
         this.validityDuration = validityDuration;

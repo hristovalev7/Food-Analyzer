@@ -25,7 +25,7 @@ public class HttpRequester implements Requester {
     private static final String ID_ENDPOINT = "/v1/food/";
     private static final String KEYWORDS_URL = SCHEME + HOST + KEYWORDS_ENDPOINT + QUERY_DELIMITER;
     private static final String ID_URL = SCHEME + HOST + ID_ENDPOINT;
-    private static final int MAX_PAGE_SIZE = 200;
+    private static final int MAX_PAGE_SIZE = 5;
 
     private final ApiKey apiKey;
     private final HttpClient httpClient;

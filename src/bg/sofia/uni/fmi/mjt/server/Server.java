@@ -3,6 +3,7 @@ package bg.sofia.uni.fmi.mjt.server;
 import bg.sofia.uni.fmi.mjt.api.requester.CacheRequester;
 import bg.sofia.uni.fmi.mjt.api.requester.HttpRequester;
 import bg.sofia.uni.fmi.mjt.api.response.Nutrient;
+import bg.sofia.uni.fmi.mjt.json.InstantAdapter;
 import bg.sofia.uni.fmi.mjt.json.NutrientDeserializer;
 import bg.sofia.uni.fmi.mjt.server.cache.Cache;
 import bg.sofia.uni.fmi.mjt.server.cache.storage.BarcodeStorage;
@@ -30,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -69,7 +71,9 @@ public class Server {
         this.logger = new Logger(openLogFile(), logPool);
         this.gson = new GsonBuilder()
             .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
+            .registerTypeAdapter(Instant.class, new InstantAdapter())
             .create();
+        createCacheDirectories();
         CacheRequester cacheRequester = createCacheRequester();
         HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), gson, logger);
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
@@ -140,6 +144,16 @@ public class Server {
         } catch (IOException e) {
             logger.logThrowable(e);
             throw new UncheckedIOException("There was a problem starting the server!", e);
+        }
+    }
+
+    private void createCacheDirectories() {
+        Path cacheDirectory = Cache.CACHE_DIRECTORY;
+        try {
+            Files.createDirectories(cacheDirectory);
+        } catch (IOException e) {
+            logger.logThrowable(e);
+            throw new RuntimeException(e);
         }
     }
 
