@@ -67,14 +67,14 @@ public class Server {
         this.requestPool = Executors.newFixedThreadPool(REQUEST_WORKER_COUNT);
         this.logPool = Executors.newSingleThreadExecutor();
         this.logger = new Logger(openLogFile(), logPool);
-        createWorkers();
-        startWorkers();
         this.gson = new GsonBuilder()
             .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
             .create();
         CacheRequester cacheRequester = createCacheRequester();
         HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), gson, logger);
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
+        createWorkers();
+        startWorkers();
         this.selector = null;
         this.server = null;
         this.acceptorWorker = null;
