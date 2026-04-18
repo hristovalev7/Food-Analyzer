@@ -102,6 +102,7 @@ public class Server {
         Path logFile = Logger.LOG_DIRECTORY.resolve(fileName);
         BufferedWriter bufferedWriter;
         try {
+            Files.createDirectories(Logger.LOG_DIRECTORY);
             bufferedWriter = Files.newBufferedWriter(logFile, StandardOpenOption.CREATE);
         } catch (IOException e) {
             System.err.println("Couldn't create a log file");
@@ -129,6 +130,7 @@ public class Server {
             server = ServerSocketChannel.open();
             server.configureBlocking(false);
             server.bind(new InetSocketAddress(SERVER_HOST, SERVER_PORT));
+            logger.logMessage("Server bound to " + SERVER_HOST + ":" + SERVER_PORT);
 
             selector = Selector.open();
             server.register(selector, SelectionKey.OP_ACCEPT);
@@ -136,6 +138,7 @@ public class Server {
             acceptorWorker = new AcceptorWorker(ioWorkers, selector, logger);
             acceptPool.execute(acceptorWorker);
         } catch (IOException e) {
+            logger.logThrowable(e);
             throw new UncheckedIOException("There was a problem starting the server!", e);
         }
     }

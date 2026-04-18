@@ -26,12 +26,13 @@ public class Logger implements AutoCloseable {
             return;
         }
         String formattedMessage = formatDate(LocalDateTime.now()) + " " + message;
-        System.err.println(formattedMessage);
+        System.out.println(formattedMessage);
         logPool.execute(() -> writeToFile(formattedMessage));
     }
 
     private void writeToFile(String message) {
         writer.write(message);
+        writer.println();
         writer.flush();
     }
 
@@ -47,7 +48,9 @@ public class Logger implements AutoCloseable {
 
     private void writeToFile(Throwable throwable, String message) {
         writer.write(message);
+        writer.println();
         throwable.printStackTrace(new PrintWriter(writer));
+        writer.println();
         writer.flush();
     }
 
