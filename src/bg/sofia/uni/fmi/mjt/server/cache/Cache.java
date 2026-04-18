@@ -5,7 +5,6 @@ import bg.sofia.uni.fmi.mjt.server.cache.storage.BarcodeStorage;
 import bg.sofia.uni.fmi.mjt.server.cache.storage.FoodStorage;
 import bg.sofia.uni.fmi.mjt.server.cache.storage.QueryStorage;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
