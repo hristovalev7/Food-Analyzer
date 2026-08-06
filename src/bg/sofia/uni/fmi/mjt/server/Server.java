@@ -76,12 +76,9 @@ public class Server {
             .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
             .registerTypeAdapter(Instant.class, new InstantAdapter())
             .create();
-        createCacheDirectories();
         CacheRequester cacheRequester = createCacheRequester();
         HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), gson, logger);
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
-        createWorkers();
-        startWorkers();
 
         this.selector = null;
         this.server = null;
@@ -137,6 +134,8 @@ public class Server {
 
     public void start() {
         try {
+            createCacheDirectories();
+
             server = ServerSocketChannel.open();
             server.configureBlocking(false);
             server.bind(new InetSocketAddress(SERVER_HOST, SERVER_PORT));
@@ -145,15 +144,20 @@ public class Server {
             selector = Selector.open();
             server.register(selector, SelectionKey.OP_ACCEPT);
 
-            acceptorWorker = new AcceptorWorker(ioWorkers, selector, logger);
-            acceptPool.execute(acceptorWorker);
+            createWorkers();
 
-            commandWorker = new ServerInputHandler(this, new Scanner(System.in));
-            commandPool.execute(commandWorker);
         } catch (IOException e) {
             logger.logThrowable(e);
             throw new UncheckedIOException("There was a problem starting the server!", e);
         }
+
+        startWorkers();
+
+        acceptorWorker = new AcceptorWorker(ioWorkers, selector, logger);
+        acceptPool.execute(acceptorWorker);
+
+        commandWorker = new ServerInputHandler(this, new Scanner(System.in));
+        commandPool.execute(commandWorker);
     }
 
     private void createCacheDirectories() {
@@ -162,7 +166,7 @@ public class Server {
             Files.createDirectories(cacheDirectory);
         } catch (IOException e) {
             logger.logThrowable(e);
-            throw new RuntimeException(e);
+            throw new UncheckedIOException("Couldn't create the cache directories", e);
         }
     }
 
