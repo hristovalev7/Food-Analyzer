@@ -184,7 +184,7 @@ public class Server {
         }
         ioPool.shutdown();
 
-        NioUtils.closeSelector(selector, "Server ");
+        NioUtils.closeSelector(selector, logger, "Server ");
 
         commandWorker.stop();
         commandPool.shutdown();

@@ -65,7 +65,7 @@ public class IOWorker implements Runnable {
             }
         }
         closeUnregisteredConnections();
-        NioUtils.closeSelector(selector, "IOWorker ");
+        NioUtils.closeSelector(selector, logger, "IOWorker ");
     }
 
     private void drainNewConnections() {
@@ -189,8 +189,8 @@ public class IOWorker implements Runnable {
 
     private void closeUnregisteredConnections() {
         SocketChannel socketChannel = newConnections.poll();
-        while(socketChannel != null) {
-            NioUtils.closeChannel(socketChannel);
+        while (socketChannel != null) {
+            NioUtils.closeChannel(socketChannel, logger);
             socketChannel = newConnections.poll();
         }
     }

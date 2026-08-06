@@ -1,7 +1,6 @@
 package bg.sofia.uni.fmi.mjt.server.thread;
 
 import bg.sofia.uni.fmi.mjt.server.logger.Logger;
-import bg.sofia.uni.fmi.mjt.util.NioUtils;
 
 import java.io.IOException;
 import java.nio.channels.SelectionKey;
