@@ -13,9 +13,10 @@ public class NioUtils {
     public static void closeSelector(Selector selector, String source) {
         try {
             closeChannels(selector);
+            String selectorName = selector.toString();
             selector.close();
             //log
-            System.out.println(source.toUpperCase() + "Selector " + selector + " closed");
+            System.out.println(source.toUpperCase() + "Selector " + selectorName + " closed");
         } catch (IOException e) {
             //log
             e.printStackTrace();
@@ -32,8 +33,9 @@ public class NioUtils {
 
     private static void closeChannel(SelectableChannel channel) {
         try {
+            String channelName = channel.toString();
             channel.close();
-            System.out.println("Channel " + channel + " closed");
+            System.out.println("Channel " + channelName + " closed");
         } catch (IOException e) {
             //log
             e.printStackTrace();
