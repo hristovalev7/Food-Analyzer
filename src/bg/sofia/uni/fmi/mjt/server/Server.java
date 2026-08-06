@@ -125,6 +125,7 @@ public class Server {
         QueryStorage queryStorage = new QueryStorage(queryLock, gson, logger);
         BarcodeStorage barcodeStorage = new BarcodeStorage(barcodeLock, gson, logger);
         Cache cache = new Cache(foodStorage, queryStorage, barcodeStorage);
+        cache.setUp();
 
         return new CacheRequester(cache);
     }
