@@ -37,6 +37,7 @@ import java.time.LocalDateTime;
 import java.util.Scanner;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -47,6 +48,8 @@ public class Server {
     private static final int REQUEST_WORKER_COUNT = 200;
     private static final Duration CACHE_TIME_TO_LIVE = Duration.ofDays(1);
     private static final String API_KEY_NAME = "FOOD_API_KEY";
+    private static final int SHUTDOWN_POOL_TIMEOUT_SECONDS = 1;
+    private static final int SHUTDOWN_REQUEST_POOL_TIMEOUT_SECONDS = 5;
 
     private final IOWorker[] ioWorkers;
     private final ExecutorService acceptPool;
@@ -177,18 +180,33 @@ public class Server {
     private void cleanup() {
         acceptorWorker.stop();
         acceptPool.shutdown();
+        awaitPool(acceptPool, SHUTDOWN_POOL_TIMEOUT_SECONDS);
 
-        requestPool.shutdown();
+        NioUtils.closeSelector(selector, logger, "Server ");
+
         for (IOWorker ioWorker : ioWorkers) {
             ioWorker.stop();
         }
         ioPool.shutdown();
+        awaitPool(ioPool, SHUTDOWN_POOL_TIMEOUT_SECONDS);
 
-        NioUtils.closeSelector(selector, logger, "Server ");
+        requestPool.shutdown();
+        awaitPool(requestPool, SHUTDOWN_REQUEST_POOL_TIMEOUT_SECONDS);
 
         commandWorker.stop();
         commandPool.shutdown();
 
         logger.close();
+    }
+
+    private void awaitPool(ExecutorService pool, int timeout) {
+        try {
+            if (!pool.awaitTermination(timeout, TimeUnit.SECONDS)) {
+                pool.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            pool.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 }
