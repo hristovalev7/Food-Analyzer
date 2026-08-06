@@ -10,28 +10,30 @@ public class NioUtils {
     private NioUtils() {
     }
 
-    public static void closeChannels(Selector selector) {
+    public static void closeSelector(Selector selector, String source) {
+        try {
+            closeChannels(selector);
+            selector.close();
+            //log
+            System.out.println(source.toUpperCase() + "Selector " + selector + " closed");
+        } catch (IOException e) {
+            //log
+            e.printStackTrace();
+        }
+    }
+
+    private static void closeChannels(Selector selector) {
         Set<SelectionKey> keys = selector.keys();
         for (SelectionKey key : keys) {
             SelectableChannel channel = key.channel();
             closeChannel(channel);
         }
-        keys.clear();
     }
 
-    public static void closeChannel(SelectableChannel channel) {
+    private static void closeChannel(SelectableChannel channel) {
         try {
             channel.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static void closeSelector(Selector selector) {
-        try {
-            selector.close();
-            //log
-            System.out.println("Selector " + selector + " closed");
+            System.out.println("Channel " + channel + " closed");
         } catch (IOException e) {
             //log
             e.printStackTrace();

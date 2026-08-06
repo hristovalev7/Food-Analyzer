@@ -65,8 +65,7 @@ public class IOWorker implements Runnable {
                 logger.logThrowable(e);
             }
         }
-        NioUtils.closeChannels(selector);
-        NioUtils.closeSelector(selector);
+        NioUtils.closeSelector(selector, "IOWorker ");
     }
 
     private void drainNewConnections() {

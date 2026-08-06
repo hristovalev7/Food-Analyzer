@@ -36,8 +36,6 @@ public class AcceptorWorker implements Runnable {
                 logger.logThrowable(e);
             }
         }
-        NioUtils.closeChannels(selector);
-        NioUtils.closeSelector(selector);
     }
 
     private void iterateChannels() throws IOException {

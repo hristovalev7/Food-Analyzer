@@ -14,6 +14,7 @@ import bg.sofia.uni.fmi.mjt.server.repository.FoodDataRepository;
 import bg.sofia.uni.fmi.mjt.server.repository.FoodRepository;
 import bg.sofia.uni.fmi.mjt.server.thread.AcceptorWorker;
 import bg.sofia.uni.fmi.mjt.server.thread.IOWorker;
+import bg.sofia.uni.fmi.mjt.server.thread.ServerInputHandler;
 import bg.sofia.uni.fmi.mjt.util.NioUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -33,6 +34,7 @@ import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.Scanner;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.locks.ReadWriteLock;
@@ -51,12 +53,14 @@ public class Server {
     private final ExecutorService ioPool;
     private final ExecutorService requestPool;
     private final ExecutorService logPool;
+    private final ExecutorService commandPool;
     private final Logger logger;
     private final FoodRepository foodRepository;
     private final Gson gson;
     private Selector selector;
     private ServerSocketChannel server;
     private AcceptorWorker acceptorWorker;
+    private ServerInputHandler serverInputHandler;
 
     public static String getApiKey() {
         return System.getenv(API_KEY_NAME);
@@ -68,6 +72,7 @@ public class Server {
         this.ioPool = Executors.newFixedThreadPool(IO_WORKER_COUNT);
         this.requestPool = Executors.newFixedThreadPool(REQUEST_WORKER_COUNT);
         this.logPool = Executors.newSingleThreadExecutor();
+        this.commandPool = Executors.newSingleThreadExecutor();
         this.logger = new Logger(openLogFile(), logPool);
         this.gson = new GsonBuilder()
             .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
@@ -82,6 +87,7 @@ public class Server {
         this.selector = null;
         this.server = null;
         this.acceptorWorker = null;
+        this.serverInputHandler = null;
     }
 
     private void createWorkers() {
@@ -125,7 +131,7 @@ public class Server {
         QueryStorage queryStorage = new QueryStorage(queryLock, gson, logger);
         BarcodeStorage barcodeStorage = new BarcodeStorage(barcodeLock, gson, logger);
         Cache cache = new Cache(foodStorage, queryStorage, barcodeStorage);
-        cache.setUp();
+//        cache.setUp();
 
         return new CacheRequester(cache);
     }
@@ -142,6 +148,9 @@ public class Server {
 
             acceptorWorker = new AcceptorWorker(ioWorkers, selector, logger);
             acceptPool.execute(acceptorWorker);
+
+            serverInputHandler = new ServerInputHandler(this, new Scanner(System.in));
+            commandPool.execute(serverInputHandler);
         } catch (IOException e) {
             logger.logThrowable(e);
             throw new UncheckedIOException("There was a problem starting the server!", e);
@@ -167,14 +176,14 @@ public class Server {
         ioPool.shutdown();
         requestPool.shutdown();
         logPool.shutdown();
+        commandPool.shutdown();
 
+        serverInputHandler.stop();
         acceptorWorker.stop();
         for (IOWorker ioWorker : ioWorkers) {
             ioWorker.stop();
         }
 
-        NioUtils.closeChannels(selector);
-        NioUtils.closeSelector(selector);
-        NioUtils.closeChannel(server);
+        NioUtils.closeSelector(selector, "Server ");
     }
 }
