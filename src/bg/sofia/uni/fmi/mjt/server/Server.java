@@ -60,7 +60,7 @@ public class Server {
     private Selector selector;
     private ServerSocketChannel server;
     private AcceptorWorker acceptorWorker;
-    private ServerInputHandler serverInputHandler;
+    private ServerInputHandler commandWorker;
 
     public static String getApiKey() {
         return System.getenv(API_KEY_NAME);
@@ -87,7 +87,7 @@ public class Server {
         this.selector = null;
         this.server = null;
         this.acceptorWorker = null;
-        this.serverInputHandler = null;
+        this.commandWorker = null;
     }
 
     private void createWorkers() {
@@ -149,8 +149,8 @@ public class Server {
             acceptorWorker = new AcceptorWorker(ioWorkers, selector, logger);
             acceptPool.execute(acceptorWorker);
 
-            serverInputHandler = new ServerInputHandler(this, new Scanner(System.in));
-            commandPool.execute(serverInputHandler);
+            commandWorker = new ServerInputHandler(this, new Scanner(System.in));
+            commandPool.execute(commandWorker);
         } catch (IOException e) {
             logger.logThrowable(e);
             throw new UncheckedIOException("There was a problem starting the server!", e);
@@ -172,18 +172,20 @@ public class Server {
     }
 
     private void cleanup() {
-        acceptPool.shutdown();
-        ioPool.shutdown();
-        requestPool.shutdown();
-        logPool.shutdown();
-        commandPool.shutdown();
-
-        serverInputHandler.stop();
         acceptorWorker.stop();
+        acceptPool.shutdown();
+
+        requestPool.shutdown();
         for (IOWorker ioWorker : ioWorkers) {
             ioWorker.stop();
         }
+        ioPool.shutdown();
 
         NioUtils.closeSelector(selector, "Server ");
+
+        commandWorker.stop();
+        commandPool.shutdown();
+
+        logPool.shutdown();
     }
 }
