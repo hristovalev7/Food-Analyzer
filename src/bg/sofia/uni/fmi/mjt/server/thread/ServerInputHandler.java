@@ -20,11 +20,15 @@ public class ServerInputHandler implements Runnable {
     @Override
     public void run() {
         isRunning = true;
-        while (isRunning) {
-            String line = scanner.nextLine();
-            CommandParser commandParser = new CommandParser(server);
-            Command command = commandParser.parse(line);
-            command.execute();
+        try {
+            while (isRunning) {
+                String line = scanner.nextLine();
+                CommandParser commandParser = new CommandParser(server);
+                Command command = commandParser.parse(line);
+                command.execute();
+            }
+        } finally {
+            scanner.close();
         }
     }
 

@@ -53,7 +53,6 @@ public class Server {
     private final ExecutorService ioPool;
     private final ExecutorService requestPool;
     private final ExecutorService commandPool;
-    private final Scanner commandInput;
     private final Logger logger;
     private final FoodRepository foodRepository;
     private final Gson gson;
@@ -72,7 +71,6 @@ public class Server {
         this.ioPool = Executors.newFixedThreadPool(IO_WORKER_COUNT);
         this.requestPool = Executors.newFixedThreadPool(REQUEST_WORKER_COUNT);
         this.commandPool = Executors.newSingleThreadExecutor();
-        this.commandInput = new Scanner(System.in);
         this.logger = new Logger(openLogFile());
         this.gson = new GsonBuilder()
             .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
@@ -84,6 +82,7 @@ public class Server {
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
         createWorkers();
         startWorkers();
+
         this.selector = null;
         this.server = null;
         this.acceptorWorker = null;
@@ -149,7 +148,7 @@ public class Server {
             acceptorWorker = new AcceptorWorker(ioWorkers, selector, logger);
             acceptPool.execute(acceptorWorker);
 
-            commandWorker = new ServerInputHandler(this, commandInput);
+            commandWorker = new ServerInputHandler(this, new Scanner(System.in));
             commandPool.execute(commandWorker);
         } catch (IOException e) {
             logger.logThrowable(e);
@@ -187,6 +186,5 @@ public class Server {
         commandPool.shutdown();
 
         logger.close();
-        commandInput.close();
     }
 }
