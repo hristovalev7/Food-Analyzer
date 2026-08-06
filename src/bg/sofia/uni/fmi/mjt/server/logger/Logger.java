@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Logger implements AutoCloseable {
     public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss");
@@ -16,15 +17,16 @@ public class Logger implements AutoCloseable {
     private final PrintWriter writer;
     private final ExecutorService logPool;
 
-    public Logger(PrintWriter writer, ExecutorService logPool) {
+    public Logger(PrintWriter writer) {
         this.writer = writer;
-        this.logPool = logPool;
+        this.logPool = Executors.newSingleThreadExecutor();
     }
 
     public void logMessage(String message) {
         if (writer == null) {
             return;
         }
+
         String formattedMessage = formatDate(LocalDateTime.now()) + " " + message;
         System.out.println(formattedMessage);
         logPool.execute(() -> writeToFile(formattedMessage));
@@ -60,6 +62,8 @@ public class Logger implements AutoCloseable {
 
     @Override
     public void close() {
+        logPool.shutdown();
+
         if (writer == null) {
             return;
         }
