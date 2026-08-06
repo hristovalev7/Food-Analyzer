@@ -87,11 +87,13 @@ public class IOWorker implements Runnable {
         PendingResponse pendingResponse;
         while (!pendingResponses.isEmpty()) {
             pendingResponse = pendingResponses.poll();
-            String response = pendingResponse.response();
             SelectionKey clientKey = pendingResponse.key();
+            if (!clientKey.isValid()) {
+                continue;
+            }
 
             Attachment attachment = (Attachment) clientKey.attachment();
-            attachment.setPendingResponse(response);
+            attachment.setPendingResponse(pendingResponse.response());
             clientKey.interestOps(SelectionKey.OP_WRITE);
         }
     }
