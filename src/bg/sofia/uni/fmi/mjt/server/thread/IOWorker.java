@@ -40,7 +40,7 @@ public class IOWorker implements Runnable {
         this.pendingResponses = new ConcurrentLinkedQueue<>();
         this.gson = gson;
         this.logger = logger;
-        this.isRunning = false;
+        this.isRunning = true;
     }
 
     public void addConnection(SocketChannel channel) {
@@ -55,7 +55,6 @@ public class IOWorker implements Runnable {
 
     @Override
     public void run() {
-        isRunning = true;
         while (isRunning) {
             drainNewConnections();
             drainPendingResponses();
@@ -65,6 +64,7 @@ public class IOWorker implements Runnable {
                 logger.logThrowable(e);
             }
         }
+        closeUnregisteredConnections();
         NioUtils.closeSelector(selector, "IOWorker ");
     }
 
@@ -184,6 +184,14 @@ public class IOWorker implements Runnable {
         } else {
             buffer.clear();
             clientKey.interestOps(SelectionKey.OP_READ);
+        }
+    }
+
+    private void closeUnregisteredConnections() {
+        SocketChannel socketChannel = newConnections.poll();
+        while(socketChannel != null) {
+            NioUtils.closeChannel(socketChannel);
+            socketChannel = newConnections.poll();
         }
     }
 

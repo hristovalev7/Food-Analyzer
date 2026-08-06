@@ -31,7 +31,7 @@ public class NioUtils {
         }
     }
 
-    private static void closeChannel(SelectableChannel channel) {
+    public static void closeChannel(SelectableChannel channel) {
         try {
             String channelName = channel.toString();
             channel.close();
