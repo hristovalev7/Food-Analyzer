@@ -20,7 +20,7 @@ public class ServerInputHandler implements Runnable {
     @Override
     public void run() {
         try {
-            while (isRunning) {
+            while (isRunning && scanner.hasNextLine()) {
                 String line = scanner.nextLine();
                 CommandParser commandParser = new CommandParser(server);
                 Command command = commandParser.parse(line);
@@ -28,6 +28,11 @@ public class ServerInputHandler implements Runnable {
             }
         } finally {
             scanner.close();
+        }
+
+        // the loop ended on EOF because a "shutdown" command would have set isRunning to false already
+        if (isRunning) {
+            server.stop();
         }
     }
 
