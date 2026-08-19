@@ -57,6 +57,10 @@ public class AcceptorWorker implements Runnable {
         try {
             ServerSocketChannel serverSocketChannel = (ServerSocketChannel) key.channel();
             SocketChannel clientChannel = serverSocketChannel.accept();
+            if (clientChannel == null) {
+                return;
+            }
+
             String clientIpAddress = clientChannel.getRemoteAddress().toString();
             logger.logMessage("Accepted a connection from " + clientIpAddress);
             clientChannel.configureBlocking(false);
