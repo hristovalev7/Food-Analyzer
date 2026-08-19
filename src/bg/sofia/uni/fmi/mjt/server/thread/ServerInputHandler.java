@@ -14,12 +14,11 @@ public class ServerInputHandler implements Runnable {
     public ServerInputHandler(Server server, Scanner scanner) {
         this.scanner = scanner;
         this.server = server;
-        this.isRunning = false;
+        this.isRunning = true;
     }
 
     @Override
     public void run() {
-        isRunning = true;
         try {
             while (isRunning) {
                 String line = scanner.nextLine();

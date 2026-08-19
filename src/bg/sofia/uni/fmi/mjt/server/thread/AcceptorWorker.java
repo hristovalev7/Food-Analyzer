@@ -22,12 +22,11 @@ public class AcceptorWorker implements Runnable {
         this.selector = selector;
         this.logger = logger;
         nextWorker = 0;
-        isRunning = false;
+        isRunning = true;
     }
 
     @Override
     public void run() {
-        isRunning = true;
         while (isRunning) {
             try {
                 iterateChannels();
