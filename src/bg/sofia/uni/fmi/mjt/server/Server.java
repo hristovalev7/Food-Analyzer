@@ -60,6 +60,7 @@ public class Server {
     private final FoodRepository foodRepository;
     private final Gson gson;
     private final Cache cache;
+    private final HttpClient httpClient;
     private Selector selector;
     private ServerSocketChannel server;
     private AcceptorWorker acceptorWorker;
@@ -82,7 +83,8 @@ public class Server {
             .create();
         this.cache = createCache();
         CacheRequester cacheRequester = new CacheRequester(cache);
-        HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), gson, logger);
+        this.httpClient = HttpClient.newHttpClient();
+        HttpRequester httpRequester = new HttpRequester(getApiKey(), this.httpClient, gson, logger);
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
 
         this.selector = null;
@@ -193,6 +195,8 @@ public class Server {
 
         requestPool.shutdown();
         awaitPool(requestPool, SHUTDOWN_REQUEST_POOL_TIMEOUT_SECONDS);
+
+        httpClient.shutdown();
 
         //TODO:
 //        cache.compact();
