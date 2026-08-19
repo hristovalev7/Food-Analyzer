@@ -59,6 +59,7 @@ public class Server {
     private final Logger logger;
     private final FoodRepository foodRepository;
     private final Gson gson;
+    private final Cache cache;
     private Selector selector;
     private ServerSocketChannel server;
     private AcceptorWorker acceptorWorker;
@@ -79,7 +80,8 @@ public class Server {
             .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
             .registerTypeAdapter(Instant.class, new InstantAdapter())
             .create();
-        CacheRequester cacheRequester = createCacheRequester();
+        this.cache = createCache();
+        CacheRequester cacheRequester = new CacheRequester(cache);
         HttpRequester httpRequester = new HttpRequester(getApiKey(), HttpClient.newHttpClient(), gson, logger);
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
 
@@ -87,6 +89,17 @@ public class Server {
         this.server = null;
         this.acceptorWorker = null;
         this.commandWorker = null;
+    }
+
+    private Cache createCache() {
+        ReadWriteLock foodLock = new ReentrantReadWriteLock();
+        ReadWriteLock queryLock = new ReentrantReadWriteLock();
+        ReadWriteLock barcodeLock = new ReentrantReadWriteLock();
+
+        FoodStorage foodStorage = new FoodStorage(foodLock, CACHE_TIME_TO_LIVE, gson, logger);
+        QueryStorage queryStorage = new QueryStorage(queryLock, gson, logger);
+        BarcodeStorage barcodeStorage = new BarcodeStorage(barcodeLock, gson, logger);
+        return new Cache(foodStorage, queryStorage, barcodeStorage);
     }
 
     private void createWorkers() {
@@ -121,23 +134,11 @@ public class Server {
         return new PrintWriter(bufferedWriter);
     }
 
-    private CacheRequester createCacheRequester() {
-        ReadWriteLock foodLock = new ReentrantReadWriteLock();
-        ReadWriteLock queryLock = new ReentrantReadWriteLock();
-        ReadWriteLock barcodeLock = new ReentrantReadWriteLock();
-
-        FoodStorage foodStorage = new FoodStorage(foodLock, CACHE_TIME_TO_LIVE, gson, logger);
-        QueryStorage queryStorage = new QueryStorage(queryLock, gson, logger);
-        BarcodeStorage barcodeStorage = new BarcodeStorage(barcodeLock, gson, logger);
-        Cache cache = new Cache(foodStorage, queryStorage, barcodeStorage);
-//        cache.setUp();
-
-        return new CacheRequester(cache);
-    }
-
     public void start() {
         try {
             createCacheDirectories();
+            //TODO:
+//            cache.setUp();
 
             server = ServerSocketChannel.open();
             server.configureBlocking(false);
@@ -192,6 +193,9 @@ public class Server {
 
         requestPool.shutdown();
         awaitPool(requestPool, SHUTDOWN_REQUEST_POOL_TIMEOUT_SECONDS);
+
+        //TODO:
+//        cache.compact();
 
         commandWorker.stop();
         commandPool.shutdown();
