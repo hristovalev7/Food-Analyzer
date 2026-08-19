@@ -78,7 +78,8 @@ public class IOWorker implements Runnable {
                 Attachment attachment = new Attachment(buffer, null);
                 key.attach(attachment);
             } catch (ClosedChannelException e) {
-                throw new RuntimeException("Tried registering a closed channel in the IOWorker selector", e);
+                logger.logMessage("Tried registering a closed channel in the IOWorker selector");
+                logger.logThrowable(e);
             }
         }
     }
