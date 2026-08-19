@@ -172,7 +172,10 @@ public class IOWorker implements Runnable {
         Attachment attachment = (Attachment) clientKey.attachment();
         ByteBuffer buffer = attachment.getBuffer();
         String response = attachment.getPendingResponse();
+
+        //TODO: remove me
         System.out.println(clientChannel);
+
         if (buffer.position() == 0) {
             byte[] responseBytes = response.getBytes();
             buffer.put(responseBytes);
@@ -181,9 +184,7 @@ public class IOWorker implements Runnable {
         }
         clientChannel.write(buffer);
 
-        if (buffer.hasRemaining()) {
-            buffer.compact();
-        } else {
+        if (!buffer.hasRemaining()) {
             buffer.clear();
             clientKey.interestOps(SelectionKey.OP_READ);
         }
