@@ -20,6 +20,7 @@ import java.util.concurrent.locks.ReadWriteLock;
 
 public final class FoodStorage extends AbstractStorage<Integer, Food, FoodCacheEntry> {
     private static final Path CACHE_FILE = Path.of("cache", "food.txt");
+    private static final Path TEMPORARY_CACHE_FILE = Path.of("cache", "food.tmp");
 
     private final Map<Integer, FoodCacheEntry> memoryCache;
     private final ReadWriteLock lock;
@@ -83,10 +84,10 @@ public final class FoodStorage extends AbstractStorage<Integer, Food, FoodCacheE
     public void compact() {
         lock.writeLock().lock();
         try {
-            Path temporaryFile = Files.createTempFile("food", ".txt");
-            writeToFile(temporaryFile);
-            Files.move(temporaryFile, CACHE_FILE, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            writeToFile(TEMPORARY_CACHE_FILE);
+            Files.move(TEMPORARY_CACHE_FILE, CACHE_FILE, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
+            super.getLogger().logMessage("Couldn't compact the food cache");
             super.getLogger().logThrowable(e);
         } finally {
             lock.writeLock().unlock();

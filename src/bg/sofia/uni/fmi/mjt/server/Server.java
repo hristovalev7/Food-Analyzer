@@ -209,7 +209,7 @@ public class Server {
         httpClient.shutdown();
 
         //TODO:
-//        cache.compact();
+        cache.compact();
 
         commandWorker.stop();
         commandPool.shutdown();
