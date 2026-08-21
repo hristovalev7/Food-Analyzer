@@ -84,7 +84,7 @@ public final class FoodStorage extends AbstractStorage<Integer, Food, FoodCacheE
     public void compact() {
         lock.writeLock().lock();
         try {
-            writeToFile(TEMPORARY_CACHE_FILE);
+            writeToTemporaryFile();
             Files.move(TEMPORARY_CACHE_FILE, CACHE_FILE, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             super.getLogger().logMessage("Couldn't compact the food cache");
@@ -94,8 +94,8 @@ public final class FoodStorage extends AbstractStorage<Integer, Food, FoodCacheE
         }
     }
 
-    private void writeToFile(Path file) throws IOException {
-        try (BufferedWriter writer = Files.newBufferedWriter(file)) {
+    private void writeToTemporaryFile() throws IOException {
+        try (BufferedWriter writer = Files.newBufferedWriter(FoodStorage.TEMPORARY_CACHE_FILE)) {
             for (var entry : memoryCache.entrySet()) {
                 if (!entry.getValue().isExpired()) {
                     writer.write(super.getGson().toJson(entry.getValue()));
