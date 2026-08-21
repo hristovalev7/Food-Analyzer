@@ -58,7 +58,8 @@ public class Server {
     private final ExecutorService commandPool;
     private final Logger logger;
     private final FoodRepository foodRepository;
-    private final Gson gson;
+    private final Gson apiGson;
+    private final Gson cacheGson;
     private final Cache cache;
     private final HttpClient httpClient;
     private Selector selector;
@@ -77,14 +78,12 @@ public class Server {
         this.requestPool = Executors.newFixedThreadPool(REQUEST_WORKER_COUNT);
         this.commandPool = Executors.newSingleThreadExecutor();
         this.logger = new Logger(openLogFile());
-        this.gson = new GsonBuilder()
-            .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
-            .registerTypeAdapter(Instant.class, new InstantAdapter())
-            .create();
+        this.apiGson = createApiGson();
+        this.cacheGson = createCacheGson();
         this.cache = createCache();
         CacheRequester cacheRequester = new CacheRequester(cache);
         this.httpClient = HttpClient.newHttpClient();
-        HttpRequester httpRequester = new HttpRequester(getApiKey(), this.httpClient, gson, logger);
+        HttpRequester httpRequester = new HttpRequester(getApiKey(), this.httpClient, apiGson, logger);
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
 
         this.selector = null;
@@ -93,21 +92,33 @@ public class Server {
         this.commandWorker = null;
     }
 
+    private Gson createApiGson() {
+        return new GsonBuilder()
+            .registerTypeAdapter(Nutrient.class, new NutrientDeserializer())
+            .create();
+    }
+
+    private Gson createCacheGson() {
+        return new GsonBuilder()
+            .registerTypeAdapter(Instant.class, new InstantAdapter())
+            .create();
+    }
+
     private Cache createCache() {
         ReadWriteLock foodLock = new ReentrantReadWriteLock();
         ReadWriteLock queryLock = new ReentrantReadWriteLock();
         ReadWriteLock barcodeLock = new ReentrantReadWriteLock();
 
-        FoodStorage foodStorage = new FoodStorage(foodLock, CACHE_TIME_TO_LIVE, gson, logger);
-        QueryStorage queryStorage = new QueryStorage(queryLock, gson, logger);
-        BarcodeStorage barcodeStorage = new BarcodeStorage(barcodeLock, gson, logger);
+        FoodStorage foodStorage = new FoodStorage(foodLock, CACHE_TIME_TO_LIVE, cacheGson, logger);
+        QueryStorage queryStorage = new QueryStorage(queryLock, cacheGson, logger);
+        BarcodeStorage barcodeStorage = new BarcodeStorage(barcodeLock, cacheGson, logger);
         return new Cache(foodStorage, queryStorage, barcodeStorage);
     }
 
     private void createWorkers() {
         try {
             for (int i = 0; i < IO_WORKER_COUNT; i++) {
-                ioWorkers[i] = new IOWorker(foodRepository, requestPool, gson, logger);
+                ioWorkers[i] = new IOWorker(foodRepository, requestPool, apiGson, logger);
             }
         } catch (IOException e) {
             logger.logThrowable(e);
@@ -140,7 +151,7 @@ public class Server {
         try {
             createCacheDirectories();
             //TODO:
-//            cache.setUp();
+            cache.setUp();
 
             server = ServerSocketChannel.open();
             server.configureBlocking(false);
