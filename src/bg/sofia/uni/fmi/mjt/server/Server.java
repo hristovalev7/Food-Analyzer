@@ -208,7 +208,6 @@ public class Server {
 
         httpClient.shutdown();
 
-        //TODO:
         cache.compact();
 
         commandWorker.stop();
