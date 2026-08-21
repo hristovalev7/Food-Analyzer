@@ -150,7 +150,6 @@ public class Server {
     public void start() {
         try {
             createCacheDirectories();
-            //TODO:
             cache.setUp();
 
             server = ServerSocketChannel.open();
