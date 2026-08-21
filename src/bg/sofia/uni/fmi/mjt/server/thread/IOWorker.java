@@ -65,7 +65,7 @@ public class IOWorker implements Runnable {
             }
         }
         closeUnregisteredConnections();
-        NioUtils.closeSelector(selector, logger, "IOWorker ");
+        NioUtils.closeSelector(selector, logger);
     }
 
     private void drainNewConnections() {
@@ -173,9 +173,6 @@ public class IOWorker implements Runnable {
         Attachment attachment = (Attachment) clientKey.attachment();
         ByteBuffer buffer = attachment.getBuffer();
         String response = attachment.getPendingResponse();
-
-        //TODO: remove me
-        System.out.println(clientChannel);
 
         if (buffer.position() == 0) {
             byte[] responseBytes = response.getBytes();

@@ -185,7 +185,7 @@ public class Server {
         acceptPool.shutdown();
         awaitPool(acceptPool, SHUTDOWN_POOL_TIMEOUT_SECONDS);
 
-        NioUtils.closeSelector(selector, logger, "Server ");
+        NioUtils.closeSelector(selector, logger);
 
         for (IOWorker ioWorker : ioWorkers) {
             ioWorker.stop();

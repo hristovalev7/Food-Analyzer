@@ -12,14 +12,12 @@ public class NioUtils {
     private NioUtils() {
     }
 
-    //TODO: remove source it is only for test purposes
-    public static void closeSelector(Selector selector, Logger logger, String source) {
+    public static void closeSelector(Selector selector, Logger logger) {
         try {
             closeChannels(selector, logger);
             String selectorName = selector.toString();
             selector.close();
             logger.logMessage("Selector " + selectorName + " closed");
-            System.out.println(source.toUpperCase() + "Selector " + selectorName + " closed");
         } catch (IOException e) {
             logger.logMessage("There was an error closing a selector");
             logger.logThrowable(e);
