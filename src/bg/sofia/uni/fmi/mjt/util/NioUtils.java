@@ -36,7 +36,7 @@ public class NioUtils {
         try {
             String channelName = channel.toString();
             channel.close();
-            System.out.println("Channel " + channelName + " closed");
+            logger.logMessage("Channel " + channelName + " closed");
         } catch (IOException e) {
             logger.logMessage("There was an error closing a channel");
             logger.logThrowable(e);
