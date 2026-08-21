@@ -96,7 +96,7 @@ public final class FoodStorage extends AbstractStorage<Integer, Food, FoodCacheE
     }
 
     private void writeToTemporaryFile() throws IOException {
-        try (BufferedWriter writer = Files.newBufferedWriter(FoodStorage.TEMPORARY_CACHE_FILE)) {
+        try (BufferedWriter writer = Files.newBufferedWriter(TEMPORARY_CACHE_FILE)) {
             for (var entry : memoryCache.entrySet()) {
                 if (!entry.getValue().isExpired()) {
                     writer.write(super.getGson().toJson(entry.getValue()));
