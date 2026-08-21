@@ -24,13 +24,13 @@ public final class FoodStorage extends AbstractStorage<Integer, Food, FoodCacheE
 
     private final Map<Integer, FoodCacheEntry> memoryCache;
     private final ReadWriteLock lock;
-    private final Duration validityDuration;
+    private final Duration timeToLive;
 
-    public FoodStorage(ReadWriteLock lock, Duration validityDuration, Gson gson, Logger logger) {
+    public FoodStorage(ReadWriteLock lock, Duration timeToLive, Gson gson, Logger logger) {
         super(gson, logger, CACHE_FILE, FoodCacheEntry.class);
         this.memoryCache = new HashMap<>();
         this.lock = lock;
-        this.validityDuration = validityDuration;
+        this.timeToLive = timeToLive;
     }
 
     @Override
@@ -49,7 +49,7 @@ public final class FoodStorage extends AbstractStorage<Integer, Food, FoodCacheE
 
     @Override
     public void put(Integer foodId, Food food) {
-        FoodCacheEntry foodEntry = new FoodCacheEntry(food, Instant.now().plus(validityDuration));
+        FoodCacheEntry foodEntry = new FoodCacheEntry(food, Instant.now().plus(timeToLive));
         lock.writeLock().lock();
         try {
             memoryCache.put(foodId, foodEntry);
@@ -85,7 +85,8 @@ public final class FoodStorage extends AbstractStorage<Integer, Food, FoodCacheE
         lock.writeLock().lock();
         try {
             writeToTemporaryFile();
-            Files.move(TEMPORARY_CACHE_FILE, CACHE_FILE, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Files.move(TEMPORARY_CACHE_FILE, CACHE_FILE, StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             super.getLogger().logMessage("Couldn't compact the food cache");
             super.getLogger().logThrowable(e);

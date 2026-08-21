@@ -30,6 +30,8 @@ public class Cache {
 
     public void compact() {
         foodStorage.compact();
+        queryStorage.compact();
+        barcodeStorage.compact();
     }
 
     public Optional<Food> getById(int id) {

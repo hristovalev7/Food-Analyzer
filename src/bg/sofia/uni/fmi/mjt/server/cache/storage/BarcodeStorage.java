@@ -5,7 +5,11 @@ import bg.sofia.uni.fmi.mjt.server.logger.Logger;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -13,6 +17,7 @@ import java.util.concurrent.locks.ReadWriteLock;
 
 public final class BarcodeStorage extends AbstractStorage<String, Integer, BarcodeCacheEntry> {
     private static final Path CACHE_FILE = Path.of("cache", "barcodes.txt");
+    private static final Path TEMPORARY_CACHE_FILE = Path.of("cache", "barcodes.tmp");
 
     private final Map<String, Integer> memoryCache;
     private final ReadWriteLock lock;
@@ -63,6 +68,27 @@ public final class BarcodeStorage extends AbstractStorage<String, Integer, Barco
             memoryCache.put(barcodeCacheEntry.barcode(), barcodeCacheEntry.fdcId());
         } catch (JsonParseException e) {
             super.getLogger().logThrowable(e);
+        }
+    }
+
+    public void compact() {
+        lock.writeLock().lock();
+        try {
+            writeToTemporaryFile();
+            Files.move(TEMPORARY_CACHE_FILE, CACHE_FILE, StandardCopyOption.REPLACE_EXISTING,
+                StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            super.getLogger().logMessage("Couldn't compact the barcode cache");
+            super.getLogger().logThrowable(e);
+        }
+    }
+
+    private void writeToTemporaryFile() throws IOException {
+        try (BufferedWriter writer = Files.newBufferedWriter(TEMPORARY_CACHE_FILE)) {
+            for (var entry : memoryCache.entrySet()) {
+                writer.write(super.getGson().toJson(new BarcodeCacheEntry(entry.getKey(), entry.getValue())));
+                writer.newLine();
+            }
         }
     }
 }
