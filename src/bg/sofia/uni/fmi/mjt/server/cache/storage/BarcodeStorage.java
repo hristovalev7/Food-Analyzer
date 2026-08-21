@@ -80,6 +80,8 @@ public final class BarcodeStorage extends AbstractStorage<String, Integer, Barco
         } catch (IOException e) {
             super.getLogger().logMessage("Couldn't compact the barcode cache");
             super.getLogger().logThrowable(e);
+        } finally {
+            lock.writeLock().unlock();
         }
     }
 
