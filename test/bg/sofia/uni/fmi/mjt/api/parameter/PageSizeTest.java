@@ -32,8 +32,8 @@ public class PageSizeTest {
 
     @Test
     void testWhenEqualsCalledOnDifferentObjectsWithSamePageSizeThenReturnsTrue() {
-        PageSize pageSize1 = PageSize.from(10);
-        PageSize pageSize2 = PageSize.from(10);
+        Parameter pageSize1 = PageSize.from(10);
+        Parameter pageSize2 = PageSize.from(10);
         assertEquals(pageSize1, pageSize2,
             "Two different objects with the same pageSize field need to be treated as equal");
         assertEquals(pageSize1.hashCode(), pageSize2.hashCode(),
@@ -42,8 +42,8 @@ public class PageSizeTest {
 
     @Test
     void testWhenEqualsCalledOnDifferentObjectsWithDifferentPageSizeThenReturnsFalse() {
-        PageSize pageSize1 = PageSize.from(10);
-        PageSize pageSize2 = PageSize.from(20);
+        Parameter pageSize1 = PageSize.from(10);
+        Parameter pageSize2 = PageSize.from(20);
         assertNotEquals(pageSize1, pageSize2,
             "Two different objects with a different pageSize field need to be treated as different");
     }
