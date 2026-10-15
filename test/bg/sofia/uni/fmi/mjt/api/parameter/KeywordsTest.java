@@ -23,7 +23,9 @@ public class KeywordsTest {
         expectedUrlParameterBuilder.deleteCharAt(expectedUrlParameterBuilder.length() - 1);
         String expectedUrlParameter = expectedUrlParameterBuilder.toString();
         String actualUrlParameter = Keywords.from(KEYWORDS).urlParameter();
-        assertEquals(expectedUrlParameter, actualUrlParameter);
+        assertEquals(expectedUrlParameter, actualUrlParameter,
+            "The keywords parameters needs to be " + URL_PARAMETER + "<keyword_1>" + KEYWORD_SEPARATOR + "<keyword_2>" +
+                KEYWORD_SEPARATOR + "..." + KEYWORD_SEPARATOR + "<keyword_n>");
     }
 
     @Test
