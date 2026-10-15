@@ -19,6 +19,7 @@ public class QueryTest {
     private static final Parameter PAGE_NUMBER = PageNumber.from(1);
     private static final Parameter PAGE_SIZE = PageSize.from(50);
     private static final Parameter REQUIRE_ALL_WORDS = RequireAllWords.from(true);
+    private static final Character PARAMETER_SEPARATOR = '&';
 
     @Test
     void testWhenParametersGivenThenAllAreIncluded() {
@@ -34,9 +35,9 @@ public class QueryTest {
 
     @Test
     void testWhenParametersGivenThenAllAreIncludedInCorrectOrder() {
-        String expected = KEYWORDS.urlParameter() + Query.PARAMETER_SEPARATOR + PAGE_NUMBER.urlParameter() +
-            Query.PARAMETER_SEPARATOR + PAGE_SIZE.urlParameter() + Query.PARAMETER_SEPARATOR +
-            REQUIRE_ALL_WORDS.urlParameter() + Query.PARAMETER_SEPARATOR + API_KEY.urlParameter();
+        String expected = KEYWORDS.urlParameter() + PARAMETER_SEPARATOR + PAGE_NUMBER.urlParameter() +
+            PARAMETER_SEPARATOR + PAGE_SIZE.urlParameter() + PARAMETER_SEPARATOR +
+            REQUIRE_ALL_WORDS.urlParameter() + PARAMETER_SEPARATOR + API_KEY.urlParameter();
 
         String actual = Query.from(API_KEY, List.of(KEYWORDS, PAGE_NUMBER, PAGE_SIZE, REQUIRE_ALL_WORDS));
 

@@ -6,7 +6,7 @@ import bg.sofia.uni.fmi.mjt.api.parameter.Parameter;
 import java.util.List;
 
 public class Query {
-    public static final Character PARAMETER_SEPARATOR = '&';
+    private static final Character PARAMETER_SEPARATOR = '&';
 
     private Query() {
     }
