@@ -1,0 +1,31 @@
+package bg.sofia.uni.fmi.mjt.api.parameter;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+public class PageSizeTest {
+    private static final int PAGE_SIZE = 50;
+    private static final String URL_PARAMETER = "pageSize=";
+
+    @Test
+    void testWhenPageSizeCreatedThenTheCorrectUrlParameterIsGenerated() {
+        String expectedUrlParameter = URL_PARAMETER + PAGE_SIZE;
+        String actualUrlParameter = PageSize.from(PAGE_SIZE).urlParameter();
+        assertEquals(expectedUrlParameter, actualUrlParameter,
+            "The page size parameter needs to be " + URL_PARAMETER + "the value of the page size");
+    }
+
+    @Test
+    void testWhenPageSizeZeroIsCreatedThenThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> PageSize.from(0),
+            "When page size is set to zero an IllegalArgumentException needs to be thrown");
+    }
+
+    @Test
+    void testWhenPageSizeNegativeIsCreatedThenThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> PageSize.from(-1),
+            "When page size is negative an IllegalArgumentException needs to be thrown");
+    }
+}
