@@ -3,6 +3,7 @@ package bg.sofia.uni.fmi.mjt.api.parameter;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class PageSizeTest {
@@ -27,5 +28,20 @@ public class PageSizeTest {
     void testWhenPageSizeNegativeIsCreatedThenThrowsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> PageSize.from(-1),
             "When page size is negative an IllegalArgumentException needs to be thrown");
+    }
+
+    @Test
+    void testWhenEqualsCalledOnDifferentObjectsWithSamePageSizeThenReturnsTrue() {
+        PageSize pageSize1 = PageSize.from(10);
+        PageSize pageSize2 = PageSize.from(10);
+        assertEquals(pageSize1, pageSize2);
+        assertEquals(pageSize1.hashCode(), pageSize2.hashCode());
+    }
+
+    @Test
+    void testWhenEqualsCalledOnDifferentObjectsWithDifferentPageSizeThenReturnsFalse() {
+        PageSize pageSize1 = PageSize.from(10);
+        PageSize pageSize2 = PageSize.from(20);
+        assertNotEquals(pageSize1, pageSize2);
     }
 }
