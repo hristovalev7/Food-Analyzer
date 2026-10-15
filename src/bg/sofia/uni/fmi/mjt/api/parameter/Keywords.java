@@ -1,6 +1,7 @@
 package bg.sofia.uni.fmi.mjt.api.parameter;
 
 import java.util.List;
+import java.util.Objects;
 
 public class Keywords implements Parameter {
     private static final String URL_PARAMETER = "query=";
@@ -39,5 +40,19 @@ public class Keywords implements Parameter {
         if (keywords == null) {
             throw new IllegalArgumentException("Keywords cannot be null");
         }
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Keywords keywords1 = (Keywords) o;
+        return Objects.equals(keywords, keywords1.keywords);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(keywords);
     }
 }

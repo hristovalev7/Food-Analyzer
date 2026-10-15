@@ -1,5 +1,7 @@
 package bg.sofia.uni.fmi.mjt.api.parameter;
 
+import java.util.Objects;
+
 public class PageNumber implements Parameter {
     private static final String URL_PARAMETER = "page=";
 
@@ -23,5 +25,19 @@ public class PageNumber implements Parameter {
         if (page < 1) {
             throw new IllegalArgumentException("Page must be a positive integer");
         }
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        PageNumber that = (PageNumber) o;
+        return page == that.page;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(page);
     }
 }
