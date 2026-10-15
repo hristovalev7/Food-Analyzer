@@ -24,7 +24,7 @@ public class RequireAllWordsTest {
         assertEquals(requireAllWords1, requireAllWords2,
             "Two different object with the same requireAllWords field need to be treated as equal");
         assertEquals(requireAllWords1.hashCode(), requireAllWords2.hashCode(),
-            "Two different object with the same requireAllWords that are treated as equal need to have the same hashCode");
+            "Two different objects with the same requireAllWords that are treated as equal need to have the same hashCode");
     }
 
     @Test
@@ -32,6 +32,6 @@ public class RequireAllWordsTest {
         Parameter requireAllWords1 = RequireAllWords.from(true);
         Parameter requireAllWords2 = RequireAllWords.from(false);
         assertNotEquals(requireAllWords1, requireAllWords2,
-            "Two different object with different requireAllWords fields need to be treated as different");
+            "Two different objects with different requireAllWords fields need to be treated as different");
     }
 }
