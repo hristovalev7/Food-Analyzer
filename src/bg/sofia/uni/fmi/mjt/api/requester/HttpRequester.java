@@ -32,8 +32,8 @@ public class HttpRequester implements Requester {
     private final Gson gson;
     private final Logger logger;
 
-    public HttpRequester(String apiKey, HttpClient client, Gson gson, Logger logger) {
-        this.apiKey = ApiKey.from(apiKey);
+    public HttpRequester(ApiKey apiKey, HttpClient client, Gson gson, Logger logger) {
+        this.apiKey = apiKey;
         this.httpClient = client;
         this.gson = gson;
         this.logger = logger;

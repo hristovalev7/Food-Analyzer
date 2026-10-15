@@ -1,5 +1,6 @@
 package bg.sofia.uni.fmi.mjt.server;
 
+import bg.sofia.uni.fmi.mjt.api.parameter.ApiKey;
 import bg.sofia.uni.fmi.mjt.api.requester.CacheRequester;
 import bg.sofia.uni.fmi.mjt.api.requester.HttpRequester;
 import bg.sofia.uni.fmi.mjt.api.response.Nutrient;
@@ -83,7 +84,7 @@ public class Server {
         this.cache = createCache();
         CacheRequester cacheRequester = new CacheRequester(cache);
         this.httpClient = HttpClient.newHttpClient();
-        HttpRequester httpRequester = new HttpRequester(getApiKey(), this.httpClient, apiGson, logger);
+        HttpRequester httpRequester = new HttpRequester(ApiKey.from(getApiKey()), this.httpClient, apiGson, logger);
         this.foodRepository = new FoodDataRepository(httpRequester, cacheRequester);
 
         this.selector = null;
