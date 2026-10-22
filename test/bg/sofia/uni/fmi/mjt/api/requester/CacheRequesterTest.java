@@ -13,15 +13,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
 
 public class CacheRequesterTest {
-    private static final Food CACHE_HIT_FOOD = new Food("pancake", 1, "123456789", "", List.of());
-    private static final List<Food> CACHE_HIT_LIST = List.of(CACHE_HIT_FOOD);
+    private static final Food FOOD = new Food("pancake", 1, "123456789", "", List.of());
+    private static final List<Food> FOOD_LIST = List.of(FOOD);
     private final Cache cache = Mockito.mock();
     private final CacheRequester cacheRequester = new CacheRequester(cache);
 
     @Test
     void testWhenFindByIdWhenCacheHitThenReturnsCachedFood() {
         int id = 1;
-        Optional<Food> cacheHit = Optional.of(CACHE_HIT_FOOD);
+        Optional<Food> cacheHit = Optional.of(FOOD);
         when(cache.getById(id)).thenReturn(cacheHit);
         Food actual = cacheRequester.findById(id);
         assertEquals(cacheHit.get(), actual,
@@ -39,7 +39,7 @@ public class CacheRequesterTest {
     @Test
     void testWhenFindByKeywordsWhenCacheHitTheReturnsCachedList() {
         String query = "pancake";
-        Optional<List<Food>> cacheHit = Optional.of(CACHE_HIT_LIST);
+        Optional<List<Food>> cacheHit = Optional.of(FOOD_LIST);
         when(cache.getByQuery(query)).thenReturn(cacheHit);
         List<Food> actual = cacheRequester.findByKeywords(query);
         assertEquals(cacheHit.get(), actual,
@@ -58,7 +58,7 @@ public class CacheRequesterTest {
     @Test
     void testWhenFindByBarcodeWhenCacheHitThenReturnsCachedFood() {
         String barcode = "123456789";
-        Optional<Food> cacheHit = Optional.of(CACHE_HIT_FOOD);
+        Optional<Food> cacheHit = Optional.of(FOOD);
         when(cache.getByBarcode(barcode)).thenReturn(cacheHit);
         Food actual = cacheRequester.findByBarcode(barcode);
         assertEquals(cacheHit.get(), actual,
