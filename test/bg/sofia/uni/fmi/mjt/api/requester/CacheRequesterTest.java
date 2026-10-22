@@ -18,7 +18,7 @@ public class CacheRequesterTest {
     private final CacheRequester cacheRequester = new CacheRequester(cache);
 
     @Test
-    void testWhenCacheHitThenReturnsCachedFood() {
+    void testFindByIdWhenCacheHitThenReturnsCachedFood() {
         int id = 1;
         Optional<Food> expected = Optional.of(CACHE_HIT_FOOD);
         when(cache.getById(id)).thenReturn(expected);
@@ -27,7 +27,7 @@ public class CacheRequesterTest {
     }
 
     @Test
-    void testWhenCacheMissThenReturnsNull() {
+    void testFindByIdWhenCacheMissThenReturnsNull() {
         int id = 1;
         when(cache.getById(id)).thenReturn(Optional.empty());
         Food actual = cacheRequester.findById(id);
