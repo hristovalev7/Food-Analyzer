@@ -10,6 +10,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class CacheRequesterTest {
@@ -72,5 +74,22 @@ public class CacheRequesterTest {
         Food actual = cacheRequester.findByBarcode(barcode);
         assertNull(actual,
             "When there is no food matching the given barcode in the cache null needs to be returned");
+    }
+
+    @Test
+    void testWhenSaveFoodCalledThenFoodSavedInCache() {
+        cacheRequester.saveFood(FOOD);
+        verify(cache, times(1).description(
+            "When CacheRequester.saveFood() is called teh Cache.saveFood() method needs to be called once")).saveFood(
+            FOOD);
+    }
+
+    @Test
+    void testWhenSaveQueryCalledThenQuerySavedInCache() {
+        String query = "query";
+        cacheRequester.saveQuery(query, FOOD_LIST);
+        verify(cache, times(1).description(
+            "When CacheRequester.saveQuery() is called teh Cache.saveQuery() method needs to be called once")).saveQuery(
+            query, FOOD_LIST);
     }
 }
