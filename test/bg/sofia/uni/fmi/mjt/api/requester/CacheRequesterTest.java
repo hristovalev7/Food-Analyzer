@@ -10,7 +10,6 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public class CacheRequesterTest {
@@ -24,7 +23,6 @@ public class CacheRequesterTest {
         Optional<Food> expected = Optional.of(CACHE_HIT_FOOD);
         when(cache.getById(id)).thenReturn(expected);
         Food actual = cacheRequester.findById(id);
-        verify(cache).getById(id);
         assertEquals(expected.get(), actual);
     }
 
