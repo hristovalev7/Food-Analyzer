@@ -19,7 +19,7 @@ public class CacheRequesterTest {
     private final CacheRequester cacheRequester = new CacheRequester(cache);
 
     @Test
-    void testFindByIdWhenCacheHitThenReturnsCachedFood() {
+    void testWhenFindByIdWhenCacheHitThenReturnsCachedFood() {
         int id = 1;
         Optional<Food> cacheHit = Optional.of(CACHE_HIT_FOOD);
         when(cache.getById(id)).thenReturn(cacheHit);
@@ -29,7 +29,7 @@ public class CacheRequesterTest {
     }
 
     @Test
-    void testFindByIdWhenCacheMissThenReturnsNull() {
+    void testWhenFindByIdWhenCacheMissThenReturnsNull() {
         int id = 1;
         when(cache.getById(id)).thenReturn(Optional.empty());
         Food actual = cacheRequester.findById(id);
@@ -37,7 +37,7 @@ public class CacheRequesterTest {
     }
 
     @Test
-    void testFindByKeywordsWhenCacheHitTheReturnsCachedList() {
+    void testWhenFindByKeywordsWhenCacheHitTheReturnsCachedList() {
         String query = "pancake";
         Optional<List<Food>> cacheHit = Optional.of(CACHE_HIT_LIST);
         when(cache.getByQuery(query)).thenReturn(cacheHit);
@@ -47,7 +47,7 @@ public class CacheRequesterTest {
     }
 
     @Test
-    void testFindByKeywordsWhenCacheMissTheReturnsNull() {
+    void testWhenFindByKeywordsWhenCacheMissTheReturnsNull() {
         String query = "pancake";
         Optional<List<Food>> cacheHit = Optional.empty();
         when(cache.getByQuery(query)).thenReturn(cacheHit);
@@ -56,7 +56,7 @@ public class CacheRequesterTest {
     }
 
     @Test
-    void testFindByBarcodeWhenCacheHitThenReturnsCachedFood() {
+    void testWhenFindByBarcodeWhenCacheHitThenReturnsCachedFood() {
         String barcode = "123456789";
         Optional<Food> cacheHit = Optional.of(CACHE_HIT_FOOD);
         when(cache.getByBarcode(barcode)).thenReturn(cacheHit);
@@ -66,7 +66,7 @@ public class CacheRequesterTest {
     }
 
     @Test
-    void testFindByBarcodeWhenCacheMissThenReturnsNull() {
+    void testWhenFindByBarcodeWhenCacheMissThenReturnsNull() {
         String barcode = "123456789";
         when(cache.getByBarcode(barcode)).thenReturn(Optional.empty());
         Food actual = cacheRequester.findByBarcode(barcode);
