@@ -21,10 +21,10 @@ public class CacheRequesterTest {
     @Test
     void testFindByIdWhenCacheHitThenReturnsCachedFood() {
         int id = 1;
-        Optional<Food> expected = Optional.of(CACHE_HIT_FOOD);
-        when(cache.getById(id)).thenReturn(expected);
+        Optional<Food> cacheHit = Optional.of(CACHE_HIT_FOOD);
+        when(cache.getById(id)).thenReturn(cacheHit);
         Food actual = cacheRequester.findById(id);
-        assertEquals(expected.get(), actual,
+        assertEquals(cacheHit.get(), actual,
             "When there is food with the given id present in the cache it needs to be retrieved from the cache");
     }
 
@@ -39,20 +39,38 @@ public class CacheRequesterTest {
     @Test
     void testFindByKeywordsWhenCacheHitTheReturnsCachedList() {
         String query = "pancake";
-        Optional<List<Food>> expected = Optional.of(CACHE_HIT_LIST);
-        when(cache.getByQuery(query)).thenReturn(expected);
+        Optional<List<Food>> cacheHit = Optional.of(CACHE_HIT_LIST);
+        when(cache.getByQuery(query)).thenReturn(cacheHit);
         List<Food> actual = cacheRequester.findByKeywords(query);
-        assertEquals(expected.get(), actual,
+        assertEquals(cacheHit.get(), actual,
             "When there is food matching the given keywords in the cache it needs to be retrieved");
     }
 
     @Test
     void testFindByKeywordsWhenCacheMissTheReturnsNull() {
         String query = "pancake";
-        Optional<List<Food>> expected = Optional.empty();
-        when(cache.getByQuery(query)).thenReturn(expected);
+        Optional<List<Food>> cacheHit = Optional.empty();
+        when(cache.getByQuery(query)).thenReturn(cacheHit);
         List<Food> actual = cacheRequester.findByKeywords(query);
-        assertNull(actual, "When there is food matching the given keywords in the cache it needs to be retrieved");
+        assertNull(actual, "When there is no food matching the given keywords null needs ot be returned");
     }
 
+    @Test
+    void testFindByBarcodeWhenCacheHitThenReturnsCachedFood() {
+        String barcode = "123456789";
+        Optional<Food> cacheHit = Optional.of(CACHE_HIT_FOOD);
+        when(cache.getByBarcode(barcode)).thenReturn(cacheHit);
+        Food actual = cacheRequester.findByBarcode(barcode);
+        assertEquals(cacheHit.get(), actual,
+            "When there is food matching the given barcode in the cache it needs to be retrieved");
+    }
+
+    @Test
+    void testFindByBarcodeWhenCacheMissThenReturnsNull() {
+        String barcode = "123456789";
+        when(cache.getByBarcode(barcode)).thenReturn(Optional.empty());
+        Food actual = cacheRequester.findByBarcode(barcode);
+        assertNull(actual,
+            "When there is no food matching the given barcode in the cache null needs to be returned");
+    }
 }
