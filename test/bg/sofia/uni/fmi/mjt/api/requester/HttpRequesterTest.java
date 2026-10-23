@@ -2,6 +2,7 @@ package bg.sofia.uni.fmi.mjt.api.requester;
 
 import bg.sofia.uni.fmi.mjt.api.parameter.ApiKey;
 import bg.sofia.uni.fmi.mjt.api.request.Query;
+import bg.sofia.uni.fmi.mjt.api.request.RequestParameters;
 import bg.sofia.uni.fmi.mjt.api.response.Food;
 import bg.sofia.uni.fmi.mjt.api.response.Nutrient;
 import bg.sofia.uni.fmi.mjt.json.NutrientDeserializer;
@@ -16,6 +17,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -95,5 +97,45 @@ public class HttpRequesterTest {
 
         Food actual = httpRequester.findById(id);
         assertEquals(expected, actual);
+    }
+
+    @Test
+    void testWhenFindByKeywordsCalledThenCorrectEndpointIsQueried() throws IOException, InterruptedException {
+        String query = "keyword1 keyword2";
+        List<String> keywords = Arrays.stream(query.split(" ")).toList();
+        RequestParameters parameters = RequestParameters.builder()
+            .setKeywords(keywords)
+            .setRequireAllWords(true)
+            .setPageSize(MAX_PAGE_SIZE)
+            .build();
+        String expectedUriString = KEYWORDS_URL + Query.from(apiKey, parameters.getParameters());
+        URI expectedUri = URI.create(expectedUriString);
+        HttpRequest expectedRequest = HttpRequest.newBuilder(expectedUri).build();
+        httpRequester.findByKeywords(query);
+        verify(httpClient, description("When findByKeywords() is called it needs to query " + expectedUriString)).send(
+            eq(expectedRequest), any());
+    }
+
+    @Test
+    void testWhenFindByKeywordsFailsBecauseOfIOExceptionThenLogged() throws IOException, InterruptedException {
+        when(httpClient.send(any(), any())).thenThrow(IOException.class);
+        httpRequester.findByKeywords("keyword");
+        verify(logger, description("When an IOException occurs it needs to be logged")).logThrowable(
+            any(IOException.class));
+    }
+
+    @Test
+    void testWhenFindByKeywordsFailsBecauseOfInterruptedExceptionThenLogged() throws IOException, InterruptedException {
+        when(httpClient.send(any(), any())).thenThrow(InterruptedException.class);
+        httpRequester.findByKeywords("keyword");
+        verify(logger, description("When an InterruptedException occurs it needs to be logged")).logThrowable(
+            any(InterruptedException.class));
+    }
+
+    @Test
+    void testWhenFindByKeywordsFailsThenReturnsNull() throws IOException, InterruptedException {
+        when(httpClient.send(any(), any())).thenThrow(IOException.class);
+        List<Food> actual = httpRequester.findByKeywords("keyword");
+        assertNull(actual, "When findByKeywords() fails it needs to return null");
     }
 }
