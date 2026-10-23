@@ -55,7 +55,7 @@ public class HttpRequesterTest {
         URI expectedUri = URI.create(expectedUriString);
         HttpRequest expectedRequest = HttpRequest.newBuilder(expectedUri).build();
         httpRequester.findById(id);
-        verify(httpClient, description("When findByIdIsCalled it needs toq query " + expectedUriString)).send(
+        verify(httpClient, description("When findById() is called it needs toq query " + expectedUriString)).send(
             eq(expectedRequest), any());
     }
 
