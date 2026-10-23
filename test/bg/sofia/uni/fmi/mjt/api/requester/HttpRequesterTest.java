@@ -18,6 +18,7 @@ import java.net.http.HttpRequest;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.description;
@@ -73,8 +74,7 @@ public class HttpRequesterTest {
     @Test
     void testWhenFindByIdFailsThenReturnsNull() throws IOException, InterruptedException {
         when(httpClient.send(any(), any())).thenThrow(IOException.class);
-        Food expected = null;
         Food actual = httpRequester.findById(ID);
-        assertEquals(expected, actual, "When findById() fails it needs to return null");
+        assertNull(actual, "When findById() fails it needs to return null");
     }
 }
