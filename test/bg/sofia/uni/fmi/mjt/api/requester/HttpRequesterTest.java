@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,6 +34,8 @@ public class HttpRequesterTest {
     private static final String ID_ENDPOINT = "/v1/food/";
     private static final String KEYWORDS_URL = SCHEME + HOST + KEYWORDS_ENDPOINT + QUERY_DELIMITER;
     private static final String ID_URL = SCHEME + HOST + ID_ENDPOINT;
+    private static final String JSON_FOOD_RESPONSE =
+        "{\"fdcId\":171686,\"description\":\"Acerola, (west indian cherry), raw\",\"publicationDate\":\"4/1/2019\",\"foodNutrients\":[{\"type\":\"FoodNutrient\",\"nutrient\":{\"id\":1004,\"number\":\"204\",\"name\":\"Total lipid (fat)\",\"rank\":800,\"unitName\":\"g\"},\"id\":1631205,\"amount\":0.3,\"dataPoints\":0},{\"type\":\"FoodNutrient\",\"nutrient\":{\"id\":1007,\"number\":\"207\",\"name\":\"Ash\",\"rank\":1000,\"unitName\":\"g\"},\"id\":1631215,\"amount\":0.2,\"dataPoints\":0},{\"nutrient\":{\"id\":2039,\"number\":\"956\",\"name\":\"Carbohydrates\",\"rank\":1100,\"unitName\":\"g\"},\"type\":\"FoodNutrient\"}],\"foodPortions\":[{\"id\":89187,\"gramWeight\":4.8,\"sequenceNumber\":2,\"amount\":1,\"modifier\":\"fruit without refuse\",\"measureUnit\":{\"id\":9999,\"name\":\"undetermined\",\"abbreviation\":\"undetermined\"}},{\"id\":89186,\"gramWeight\":98,\"sequenceNumber\":1,\"amount\":1,\"modifier\":\"cup\",\"measureUnit\":{\"id\":9999,\"name\":\"undetermined\",\"abbreviation\":\"undetermined\"}}],\"dataType\":\"SR Legacy\",\"foodClass\":\"FinalFood\",\"scientificName\":\"Malpighia emarginata\",\"foodComponents\":[],\"foodAttributes\":[{\"id\":3331767,\"value\":\"http://purl.obolibrary.org/obo/NCBITaxon_151847\",\"name\":\"NCBI Taxon\",\"foodAttributeType\":{\"id\":999,\"name\":\"Attribute\",\"description\":\"Generic attributes\"}},{\"id\":3331768,\"value\":\"http://purl.obolibrary.org/obo/NCBITaxon_35493\",\"name\":\"NCBI Taxon Parent\",\"foodAttributeType\":{\"id\":999,\"name\":\"Attribute\",\"description\":\"Generic attributes\"}},{\"id\":3331769,\"value\":\"Malpighia emarginata\",\"name\":\"Scientific Name\",\"foodAttributeType\":{\"id\":999,\"name\":\"Attribute\",\"description\":\"Generic attributes\"}},{\"id\":3331770,\"value\":\"http://purl.obolibrary.org/obo/FOODON_03310823\",\"name\":\"FoodOn Ontology ID #1 For FDC Item\",\"foodAttributeType\":{\"id\":999,\"name\":\"Attribute\",\"description\":\"Generic attributes\"}},{\"id\":3331771,\"value\":\"acerola (raw)\",\"name\":\"FoodOn Ontology Name #1 For FDC Item\",\"foodAttributeType\":{\"id\":999,\"name\":\"Attribute\",\"description\":\"Generic attributes\"}},{\"id\":3331772,\"value\":\"http://purl.obolibrary.org/obo/FOODON_00001057\",\"name\":\"Ontology ID For Source\",\"foodAttributeType\":{\"id\":999,\"name\":\"Attribute\",\"description\":\"Generic attributes\"}},{\"id\":3331773,\"value\":\"plant fruit food product\",\"name\":\"Ontology Name For Source\",\"foodAttributeType\":{\"id\":999,\"name\":\"Attribute\",\"description\":\"Generic attributes\"}}],\"nutrientConversionFactors\":[{\"id\":14353,\"proteinValue\":3.36,\"fatValue\":8.37,\"carbohydrateValue\":3.6,\"type\":\".CalorieConversionFactor\",\"name\":\"Calories From Proximates\"},{\"id\":19637,\"value\":6.25,\"type\":\".ProteinConversionFactor\",\"name\":\"Protein From Nitrogen\"}],\"inputFoods\":[],\"ndbNumber\":9001,\"isHistoricalReference\":true,\"foodCategory\":{\"id\":9,\"code\":\"0900\",\"description\":\"Fruits and Fruit Juices\"}}";
     private static final int MAX_PAGE_SIZE = 5;
 
     private static final int ID = 1;
@@ -76,5 +79,21 @@ public class HttpRequesterTest {
         when(httpClient.send(any(), any())).thenThrow(IOException.class);
         Food actual = httpRequester.findById(ID);
         assertNull(actual, "When findById() fails it needs to return null");
+    }
+
+    @Test
+    void testWhenFindByIdThenReturnsCorrectFoodObject() throws IOException, InterruptedException {
+        HttpResponse<String> mockHttpResponse = Mockito.mock();
+        when(mockHttpResponse.body()).thenReturn(JSON_FOOD_RESPONSE);
+        when(httpClient.send(any(), eq(HttpResponse.BodyHandlers.ofString()))).thenReturn(mockHttpResponse);
+        int id = 171686;
+        Nutrient nutrient1 = new Nutrient("Total lipid (fat)", "g", 0.3, 1004);
+        Nutrient nutrient2 = new Nutrient("Ash", "g", 0.2, 1007);
+        Nutrient nutrient3 = new Nutrient("Carbohydrates", "g", null, 2039);
+        Food expected =
+            new Food("Acerola, (west indian cherry), raw", id, null, null, List.of(nutrient1, nutrient2, nutrient3));
+
+        Food actual = httpRequester.findById(id);
+        assertEquals(expected, actual);
     }
 }
