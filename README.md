@@ -10,7 +10,7 @@ The server started as a single-threaded `Selector` loop handling everything: acc
 
 The refactor is mostly done, but since I rewrote almost everything, the old tests broke so I'm currently writing new tests to match the new architecture. 
 
-You can find the client [here](https://github.com/hristovalev7/Food-Analyzer-Client)
+The client is stored in a seperate repository [here](https://github.com/hristovalev7/Food-Analyzer-Client)
 
 ## Key Features
 
@@ -97,7 +97,9 @@ Each storage keeps a `HashMap` in memory and a line-delimited JSON file in `cach
 
 ## Configuration
 
-The API key is read from the `FOOD_API_KEY` environment variable.
+The API key is read from the `FOOD_API_KEY` environment variable. You can get a free API key from the [USDA website](https://fdc.nal.usda.gov/api-key-signup)
+
+You can find the client [here](https://github.com/hristovalev7/Food-Analyzer-Client)
 
 The server binds to `localhost:7777`. Pool sizes, the cache TTL and the shutdown timeouts are `private static final` variables in `Server.java`.
 
