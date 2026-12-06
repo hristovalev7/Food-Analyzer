@@ -8,7 +8,7 @@ The point of the project was to build it without a framework and understand how 
 
 The server started as a single-threaded `Selector` loop handling everything: accepting connections, reading from and writing to buffers, calling the external API, logging, and managing both in-memory and disk caches. I liked working on it and wanted to push it further, so I refactored it into a multi-threaded architecture: a dedicated acceptor thread, a pool of I/O workers, and a larger pool of request workers so that the slow blocking tasks never block the acceptor thread or the I/O workers
 
-Currently the improvement I mentioned above is mostly done but the tests had to be rewritten as I rewrote basically everything so the tests stopped working and I am working on rewriting them. 
+The refactor is mostly done, but since I rewrote almost everything, the old tests broke so I'm currently writing new tests to match the new architecture. 
 ## Key Features
 
 * **One selector per I/O thread** - a dedicated acceptor thread hands new connections to four I/O workers by round-robin, and each worker runs its own `Selector` on its own thread.
