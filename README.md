@@ -10,7 +10,7 @@ The server started as a single-threaded `Selector` loop handling everything: acc
 
 The refactor is mostly done, but since I rewrote almost everything, the old tests broke so I'm currently writing new tests to match the new architecture. 
 
-You can find the client You can find the client [here](https://github.com/hristovalev7/Food-Analyzer-Client)
+You can find the client [here](https://github.com/hristovalev7/Food-Analyzer-Client)
 
 ## Key Features
 
