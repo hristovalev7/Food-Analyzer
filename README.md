@@ -13,7 +13,7 @@ The refactor is mostly done, but since I rewrote almost everything, the old test
 
 * **One selector per I/O thread** - a dedicated acceptor thread hands new connections to four I/O workers by round-robin, and each worker runs its own `Selector` on its own thread.
 * **Non-blocking I/O, blocking work isolated** - the I/O threads only read bytes, hand off complete requests, and write responses back. Everything that can block (USDA API calls, JSON serialization, cache file writes) runs on a separate request-worker pool.
-* **Two-level cache with TTL** - an in-memory index for fast lookups, backed by append-only JSON files on disk so the cache survives restarts.
+* **Cache with TTL** - an in-memory cache for fast lookups, backed by append-only JSON files on disk so the cache survives restarts.
 * **Cache compaction** - the disk cache is written append-only at runtime, then rewritten into a compacted file on shutdown, dropping expired and duplicated entries.
 * **Fine-grained locking** - each cache storage has its own `ReentrantReadWriteLock`, so lookups of foods, queries and barcodes don't contend with one another and concurrent readers don't block each other.
 * **Asynchronous logging** - a custom `Logger` writes to the console and offloads file writes to a single-threaded executor, so no worker thread ever waits on disk to log.
@@ -41,7 +41,7 @@ flowchart LR
     W3 --> RP
     W4 --> RP
     RP --> R[FoodDataRepository]
-    R -->|hit| CA[(Two-level cache<br/>memory + disk)]
+    R -->|hit| CA[(Cache<br/>memory + disk)]
     R -->|miss| API[USDA FoodData Central]
     API --> CA
     RP -.->|response queue + selector wakeup<br/>back to the owning IOWorker| W1
