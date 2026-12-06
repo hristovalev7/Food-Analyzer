@@ -98,8 +98,10 @@ The API key is read from the `FOOD_API_KEY` environment variable.
 
 The server binds to `localhost:7777`. Pool sizes, the cache TTL and the shutdown timeouts are `private static final` variables in `Server.java`.
 
-## Client commands
+## Client
+You can find the client [here](https://github.com/hristovalev7/Food-Analyzer-Client)
 
+## Client Commands
 | Command | Description | Example |
 | :--- | :--- | :--- |
 | `get-food <query>` | Search foods by keywords. All words must match (*up to 5 results*). | `get-food pancake` |
