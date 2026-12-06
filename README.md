@@ -9,6 +9,9 @@ The point of the project was to build it without a framework and understand how 
 The server started as a single-threaded `Selector` loop handling everything: accepting connections, reading from and writing to buffers, calling the external API, logging, and managing both in-memory and disk caches. I liked working on it and wanted to push it further, so I refactored it into a multi-threaded architecture: a dedicated acceptor thread, a pool of I/O workers, and a larger pool of request workers so that the slow blocking tasks never block the acceptor thread or the I/O workers
 
 The refactor is mostly done, but since I rewrote almost everything, the old tests broke so I'm currently writing new tests to match the new architecture. 
+
+You can find the client You can find the client [here](https://github.com/hristovalev7/Food-Analyzer-Client)
+
 ## Key Features
 
 * **One selector per I/O thread** - a dedicated acceptor thread hands new connections to four I/O workers by round-robin, and each worker runs its own `Selector` on its own thread.
@@ -97,9 +100,6 @@ Each storage keeps a `HashMap` in memory and a line-delimited JSON file in `cach
 The API key is read from the `FOOD_API_KEY` environment variable.
 
 The server binds to `localhost:7777`. Pool sizes, the cache TTL and the shutdown timeouts are `private static final` variables in `Server.java`.
-
-## Client
-You can find the client [here](https://github.com/hristovalev7/Food-Analyzer-Client)
 
 ## Client Commands
 | Command | Description | Example |
